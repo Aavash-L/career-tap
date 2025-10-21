@@ -1,100 +1,109 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Zap, ArrowRight, QrCode } from 'lucide-react';
+import QRCode from 'react-qr-code';
+import { analytics, logEvent } from '@/lib/firebase'; // ✅ added this line
+
+export default function LandingPage() {
+  const router = useRouter();
+  const demoLink = 'https://careertap.app/demo'; // you can replace this with your real domain later
+
+  // ✅ Log Firebase Analytics page view
+  useEffect(() => {
+    if (analytics) logEvent(analytics, 'page_view', { page: 'landing' });
+  }, []);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div className="min-h-screen flex flex-col justify-between bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-[#0e1117] dark:via-[#0e1117] dark:to-[#0e1117] text-gray-900 dark:text-gray-100 transition-colors duration-300">
+      {/* Hero */}
+      <section className="flex flex-col items-center justify-center text-center px-6 py-24 sm:py-32 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-400 via-pink-400 to-blue-400"></div>
+        <div className="relative z-10 max-w-3xl">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <Zap className="w-8 h-8 text-purple-600 dark:text-purple-400" />
+            <span className="text-3xl sm:text-4xl font-bold">Career Tap</span>
+          </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <h1 className="text-4xl sm:text-6xl font-extrabold mb-4 leading-tight bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            Connect Smarter. Share Instantly.⚡
+          </h1>
+
+          <p className="text-lg sm:text-xl text-gray-700 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+            Your all-in-one digital networking card built for students and professionals.
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-4">
+            <button
+              onClick={() => router.push('/login')}
+              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center gap-2"
+            >
+              Get Started
+              <ArrowRight className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-6 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl font-semibold hover:shadow transition-all"
+            >
+              View Demo
+            </button>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      </section>
+
+      {/* Feature Highlights */}
+      <section className="px-6 py-16 sm:py-24 bg-white/60 dark:bg-[#1b1f2a]/60 backdrop-blur-sm transition-colors duration-300">
+        <div className="max-w-5xl mx-auto grid sm:grid-cols-3 gap-8 text-center">
+          {[
+            { title: 'QR & NFC Sharing', desc: 'Instantly connect with recruiters at any event.' },
+            { title: 'Live Analytics', desc: 'Track profile views, clicks, and engagement %. 📊' },
+            { title: 'Verified Profiles', desc: 'Showcase trust and authenticity ✅' },
+          ].map((f) => (
+            <div
+              key={f.title}
+              className="p-6 bg-white dark:bg-[#0e1117] rounded-2xl shadow-md hover:shadow-lg transition-all"
+            >
+              <h3 className="text-xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                {f.title}
+              </h3>
+              <p className="text-gray-700 dark:text-gray-300">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* NEW: Join the Beta Section */}
+      <section className="px-6 py-20 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:from-[#111827] dark:via-[#0e1117] dark:to-[#111827] text-center relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-purple-400 via-pink-400 to-blue-400"></div>
+        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            Join the Beta 🚀
+          </h2>
+          <p className="text-gray-700 dark:text-gray-300 mb-8 max-w-2xl">
+            Scan the QR code below or click to sign up for early access.  
+            Be one of the first to experience the future of digital networking.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
+            <div className="bg-white dark:bg-[#1b1f2a] p-6 rounded-2xl shadow-lg">
+              <QRCode value={demoLink} size={160} />
+            </div>
+
+            <button
+              onClick={() => router.push('/signup')}
+              className="px-6 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center gap-2"
+            >
+              Join the Beta
+              <QrCode className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="text-center py-6 text-gray-600 dark:text-gray-400 text-sm border-t border-gray-200/40 dark:border-white/10">
+        © {new Date().getFullYear()} Career Tap · All Rights Reserved ⚡
       </footer>
     </div>
   );

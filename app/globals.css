@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ====== Base Theme Colors (light + dark aware) ====== */
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -14,14 +15,56 @@
   }
 }
 
+/* ====== Global Body Styling ====== */
 body {
+  font-family: 'Inter', sans-serif;
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* ====== Brand Gradient (light mode only) ====== */
+body.light,
+:root:not(.dark) body {
+  background: linear-gradient(to bottom right, #faf5ff, #fff1f2, #eff6ff);
+  color: #111827;
+}
+
+/* ====== Dark Mode Background ====== */
+.dark body {
+  background: linear-gradient(to bottom right, #0f0f14, #111827, #1e1e2f);
+  color: #f5f5f5;
+}
+
+/* ====== Buttons & Utilities ====== */
+button {
+  transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+  transform: scale(1.02);
+}
+
+/* ====== Gradient Text Helper ====== */
+.gradient-text {
+  background: linear-gradient(to right, #7c3aed, #ec4899, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ====== Card Shadow ====== */
+.card-shadow {
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.1);
+}
+
+/* ====== Utility: Balanced Text ====== */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Smooth color transitions for theme toggle */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
