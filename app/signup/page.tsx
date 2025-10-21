@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { Zap } from 'lucide-react';
-import { analytics, logEvent } from '@/lib/firebase'; // ✅ added for analytics
+import { analytics, logEvent } from '@/lib/firebase'; 
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
@@ -19,7 +19,7 @@ export default function SignupPage() {
     try {
       await signUp(email, password);
 
-      // ✅ Log email sign-up to Firebase Analytics
+      // Log email sign-up to Firebase Analytics
       if (analytics) logEvent(analytics, 'sign_up', { method: 'email' });
 
       router.push('/dashboard');
@@ -32,7 +32,7 @@ export default function SignupPage() {
     try {
       await signInWithGoogle();
 
-      // ✅ Log Google sign-up to Firebase Analytics
+      // Log Google sign-up to Firebase Analytics
       if (analytics) logEvent(analytics, 'sign_up', { method: 'google' });
 
       router.push('/dashboard');
