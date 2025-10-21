@@ -14,14 +14,14 @@ export default function NFCWriter({ url }: NFCWriterProps) {
   const [isSupported, setIsSupported] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
 
-  // Detect device + NFC support
+  // Detect iPhone vs Android + NFC support
   useEffect(() => {
     const ua = navigator.userAgent || navigator.vendor;
     if (/iPad|iPhone|iPod/.test(ua)) setIsIOS(true);
     if ('NDEFWriter' in window || 'NDEFReader' in window) setIsSupported(true);
   }, []);
 
-  // Android NFC writer
+  // Android NFC writer logic
   const writeNFC = async () => {
     if (!('NDEFWriter' in window)) {
       setStatus('❌ NFC not supported on this device/browser.');
@@ -32,7 +32,7 @@ export default function NFCWriter({ url }: NFCWriterProps) {
       setIsWriting(true);
       setStatus('📲 Hold your phone near an NFC tag…');
 
-      // @ts-ignore – Web NFC experimental API
+      // @ts-ignore — experimental Web NFC API
       const writer = new NDEFWriter();
       await writer.write({ records: [{ recordType: 'url', data: url }] });
 
@@ -48,12 +48,12 @@ export default function NFCWriter({ url }: NFCWriterProps) {
     }
   };
 
-  // ---------- iPhone or unsupported browsers ----------
+  // iPhone or unsupported browser fallback → Save Contact button
   if (isIOS || !isSupported) {
     return (
       <div className="p-5 bg-gray-100 dark:bg-gray-900 rounded-2xl text-center space-y-3 shadow-md border border-white/10">
         <UserPlus2 className="w-8 h-8 mx-auto text-purple-500" />
-        <p className="font-semibold">Add to Contacts</p>
+        <p className="font-semibold">Save Contact</p>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           Web NFC isn’t supported on iPhone.<br />
           You can save your Career Tap card to Contacts instead.
@@ -68,7 +68,7 @@ export default function NFCWriter({ url }: NFCWriterProps) {
     );
   }
 
-  // ---------- Android NFC writer ----------
+  // Android NFC writer card
   return (
     <div className="p-6 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-[#1b1f2a] dark:to-[#1b1f2a] rounded-2xl text-center shadow-md border border-white/10">
       <button
