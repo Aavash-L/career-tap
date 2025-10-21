@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
 export async function GET() {
-  // Simple placeholder content until you add a real signed .pkpass later
+  // This placeholder prevents 404s until a real .pkpass is built.
   const message = `
-This is a placeholder for your Career Tap Wallet Pass.
-Once you add your Apple Developer certificate, this route will return
-a signed .pkpass file so users can really "Add to Wallet".
-`;
+  This is a placeholder for your Career Tap Apple Wallet pass.
+  When you enroll in the Apple Developer Program, this endpoint will
+  deliver a signed .pkpass file that users can actually add to Wallet.
+  `;
 
   return new NextResponse(message, {
     headers: {
