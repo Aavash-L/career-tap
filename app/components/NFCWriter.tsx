@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Nfc } from 'lucide-react';
+import { Nfc, Wallet } from 'lucide-react';
+import { analytics, logEvent } from '@/lib/firebase';
 
 interface NFCWriterProps {
   url: string;
@@ -11,60 +12,77 @@ export default function NFCWriter({ url }: NFCWriterProps) {
   const [isWriting, setIsWriting] = useState(false);
   const [status, setStatus] = useState('');
   const [isSupported, setIsSupported] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
-    if ('NDEFReader' in window) {
-      setIsSupported(true);
-    }
+    const ua = navigator.userAgent || navigator.vendor;
+    if (/iPad|iPhone|iPod/.test(ua)) setIsIOS(true);
+    if ('NDEFWriter' in window || 'NDEFReader' in window) setIsSupported(true);
   }, []);
 
   const writeNFC = async () => {
-    if (!('NDEFReader' in window)) {
-      setStatus('NFC not supported on this device');
+    if (!('NDEFWriter' in window)) {
+      setStatus('❌ NFC not supported on this device/browser.');
       return;
     }
 
     try {
       setIsWriting(true);
-      setStatus('Hold your phone near an NFC tag...');
-      
-      // @ts-ignore - Web NFC API
-      const ndef = new NDEFReader();
-      await ndef.write({
-        records: [{ recordType: "url", data: url }]
-      });
-      
-      setStatus('✓ Successfully written to NFC tag!');
-      setTimeout(() => setStatus(''), 3000);
-    } catch (error) {
-      setStatus('Failed to write. Please try again.');
+      setStatus('📲 Hold your phone near an NFC tag…');
+
+      // @ts-ignore – experimental Web NFC API
+      const writer = new NDEFWriter();
+      await writer.write({ records: [{ recordType: 'url', data: url }] });
+
+      setStatus('✅ NFC tag written successfully!');
+      if (analytics) logEvent(analytics, 'nfc_write_success', { url });
+      setTimeout(() => setStatus(''), 4000);
+    } catch (err) {
+      console.error('NFC write failed:', err);
+      setStatus('⚠️ Failed to write tag. Try again.');
+      if (analytics) logEvent(analytics, 'nfc_write_fail', { message: String(err) });
     } finally {
       setIsWriting(false);
     }
   };
 
-  if (!isSupported) {
+  // ---------- iPhone / Unsupported fallback ----------
+  if (isIOS || !isSupported) {
     return (
-      <div className="p-4 bg-gray-100 rounded-xl text-center">
-        <Nfc className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-        <p className="text-sm text-gray-600">NFC not available on this device</p>
-        <p className="text-xs text-gray-500 mt-1">Use QR code instead</p>
+      <div className="p-5 bg-gray-100 dark:bg-gray-900 rounded-2xl text-center space-y-3">
+        <Wallet className="w-8 h-8 mx-auto text-purple-500" />
+        <p className="font-semibold">Add to Apple Wallet</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Web NFC isn’t supported on iPhone.<br />
+          You can add your Career Tap card to Apple Wallet instead.
+        </p>
+        <a
+          href="/api/pass"
+          className="inline-block mt-3 px-5 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg"
+        >
+          Add to Wallet
+        </a>
       </div>
     );
   }
 
+  // ---------- Android NFC writer ----------
   return (
-    <div className="p-6 bg-gradient-to-br from-purple-50 to-blue-50 rounded-2xl">
+    <div className="p-6 bg-gradient-to-br from-purple-50 to-blue-50 rounded-2xl text-center">
       <button
         onClick={writeNFC}
         disabled={isWriting}
         className="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
       >
         <Nfc className="w-5 h-5" />
-        {isWriting ? 'Writing...' : 'Write to NFC Tag'}
+        {isWriting ? 'Writing…' : 'Write to NFC Tag'}
       </button>
       {status && (
-        <p className={`mt-3 text-sm text-center ${status.includes('✓') ? 'text-green-600' : 'text-gray-600'}`}>
+        <p
+          className={`mt-3 text-sm ${
+            status.includes('✅') ? 'text-green-600' : 'text-gray-600'
+          }`}
+        >
           {status}
         </p>
       )}
