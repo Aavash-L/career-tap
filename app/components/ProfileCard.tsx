@@ -34,7 +34,9 @@ export default function ProfileCard({ profile, isPreview = false }: any) {
   };
 
   const handleCopy = async () => {
-    const link = `https://careertap.app/@${profile.username}`;
+    const baseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
+const link = `${baseUrl}/profile/${profile.username}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
     await logClick('copy_link');
@@ -159,7 +161,9 @@ END:VCARD`;
 
             <div className="mt-6 flex flex-col items-center" onClick={() => logClick('qr')}>
               <p className="text-gray-700 font-medium mb-3">Share via QR Code</p>
-              <QRCodeGenerator url={`https://careertap.app/@${profile.username}`} />
+              <QRCodeGenerator
+  url={`${process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app"}/profile/${profile.username}`}
+/>
             </div>
           </>
         )}
