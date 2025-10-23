@@ -496,7 +496,7 @@ if (analytics) logEvent(analytics, 'share_profile_click', { user: user?.uid || '
                 onClick={() => router.push(`/profile/${profileData.username}`)}
                 className="py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg"
               >
-                View Profile
+                View Public Profile
               </button>
               <button
                 onClick={handleShareProfile}
