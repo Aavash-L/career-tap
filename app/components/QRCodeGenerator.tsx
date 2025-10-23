@@ -7,6 +7,15 @@ interface QRCodeGeneratorProps {
 }
 
 export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
+  // Normalize base URL to ensure correct domain display
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
+
+  // If the incoming prop is missing or not full URL, reconstruct it safely
+  const finalUrl = url.startsWith("http")
+    ? url
+    : `${baseUrl}/profile/${url}`;
+
   return (
     <div className="flex flex-col items-center gap-4 p-6 bg-white rounded-2xl shadow-lg">
       <div className="p-4 bg-gray-100 rounded-xl">
@@ -16,12 +25,12 @@ export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
       </div>
       <p className="text-sm text-gray-600 text-center">Scan to view profile</p>
       <a 
-        href={url} 
+        href={finalUrl} 
         className="text-xs text-blue-600 hover:underline break-all text-center"
         target="_blank"
         rel="noopener noreferrer"
       >
-        {url}
+        {finalUrl}
       </a>
     </div>
   );
