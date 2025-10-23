@@ -8,7 +8,8 @@ import { analytics, logEvent } from '@/lib/firebase'; // ✅ added this line
 
 export default function LandingPage() {
   const router = useRouter();
-  const demoLink = 'https://careertap.app/demo'; // you can replace this with your real domain later
+  const demoLink = `${process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app"}/demo`;
+
 
   // ✅ Log Firebase Analytics page view
   useEffect(() => {

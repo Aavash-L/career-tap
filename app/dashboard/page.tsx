@@ -166,7 +166,9 @@ useEffect(() => {
       // ✅ Track share_profile_click
 if (analytics) logEvent(analytics, 'share_profile_click', { user: user?.uid || 'anonymous' });
 
-    const profileUrl = `https://careertap.app/@${profileData.username}`;
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
+const profileUrl = `${baseUrl}/profile/${profileData.username}`;
+
     if (navigator.share) {
       try {
         await navigator.share({
@@ -205,7 +207,10 @@ if (analytics) logEvent(analytics, 'share_profile_click', { user: user?.uid || '
   const required = ['name', 'username', 'school', 'major', 'bio', 'email', 'photoUrl', 'resumeUrl'];
   const done = required.filter((f) => formData[f as keyof typeof formData]);
   const completion = Math.round((done.length / required.length) * 100);
-  const profileUrl = profileData?.username ? `https://careertap.app/@${profileData.username}` : '';
+// Build profile URL dynamically
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
+const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.username}` : '';
+
 
   // --- Edit view ---
   if (isEditing) {
