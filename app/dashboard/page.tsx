@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import QRCodeGenerator from '../components/QRCodeGenerator';
@@ -70,10 +70,24 @@ useEffect(() => {
 }, []);
 
 
-  useEffect(() => {
-    if (!loading && user) loadProfile();
-    else if (!loading && !user) router.push('/login');
-  }, [user, loading]);
+// ✅ Real-time Firestore listener for live metrics (views, clicks, engagement)
+useEffect(() => {
+  if (!user) return;
+
+  const unsub = onSnapshot(doc(db, 'users', user.uid), (snapshot) => {
+    const data = snapshot.data();
+    if (data) {
+      setProfileData((prev: any) => ({
+        ...prev,
+        views: data.views || 0,
+        clicks: data.clicks || 0,
+      }));
+    }
+  });
+
+  return () => unsub();
+}, [user]);
+
 
   const loadProfile = async () => {
     if (!user) return;
