@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { db } from '@/lib/firebase';
+import { db, analytics, logEvent } from '@/lib/firebase';
 import { doc, updateDoc, increment, arrayUnion } from 'firebase/firestore';
 import QRCodeGenerator from './QRCodeGenerator';
 import {
@@ -18,6 +18,7 @@ import {
 export default function ProfileCard({ profile, isPreview = false }: any) {
   const [copied, setCopied] = useState(false);
 
+  // 🔹 Unified click tracker with Firestore + Analytics
   const logClick = async (type: string) => {
     if (!profile?.uid) return;
     try {
@@ -28,6 +29,9 @@ export default function ProfileCard({ profile, isPreview = false }: any) {
           timestamp: new Date().toISOString(),
         }),
       });
+
+      // Optional analytics event
+      if (analytics) logEvent(analytics, 'link_click', { type, username: profile.username });
     } catch (err) {
       console.error(`Error tracking ${type} click:`, err);
     }
@@ -35,8 +39,8 @@ export default function ProfileCard({ profile, isPreview = false }: any) {
 
   const handleCopy = async () => {
     const baseUrl =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
-const link = `${baseUrl}/profile/${profile.username}`;
+      process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app';
+    const link = `${baseUrl}/profile/${profile.username}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
     await logClick('copy_link');
@@ -77,7 +81,11 @@ END:VCARD`;
         {/* Profile Picture */}
         <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-xl mb-4 border-4 border-white overflow-hidden bg-gray-100 mx-auto">
           {profile.photoUrl ? (
-            <img src={profile.photoUrl} alt={profile.name} className="w-full h-full object-cover" />
+            <img
+              src={profile.photoUrl}
+              alt={profile.name}
+              className="w-full h-full object-cover"
+            />
           ) : (
             <User className="w-16 h-16 text-gray-400 m-auto mt-8" />
           )}
@@ -85,12 +93,18 @@ END:VCARD`;
 
         {/* Info */}
         <div className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 break-words">{profile.name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 break-words">
+            {profile.name}
+          </h1>
           <p className="text-base sm:text-lg text-gray-700 mb-2">
             {profile.major} • {profile.school}
           </p>
-          <p className="text-xs sm:text-sm text-gray-600 mb-4">Class of {profile.graduationYear}</p>
-          <p className="text-sm sm:text-base text-gray-800 mb-6 leading-relaxed px-1">{profile.bio}</p>
+          <p className="text-xs sm:text-sm text-gray-600 mb-4">
+            Class of {profile.graduationYear}
+          </p>
+          <p className="text-sm sm:text-base text-gray-800 mb-6 leading-relaxed px-1">
+            {profile.bio}
+          </p>
         </div>
 
         {/* Buttons */}
@@ -99,6 +113,7 @@ END:VCARD`;
             <a
               href={profile.linkedin}
               target="_blank"
+              rel="noopener noreferrer"
               onClick={() => logClick('linkedin')}
               className="flex items-center justify-center gap-2 py-3 px-4 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors font-semibold"
             >
@@ -159,11 +174,17 @@ END:VCARD`;
               {copied ? 'Link Copied!' : 'Copy Profile Link'}
             </button>
 
-            <div className="mt-6 flex flex-col items-center" onClick={() => logClick('qr')}>
+            <div
+              className="mt-6 flex flex-col items-center"
+              onClick={() => logClick('qr')}
+            >
               <p className="text-gray-700 font-medium mb-3">Share via QR Code</p>
               <QRCodeGenerator
-  url={`${process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app"}/profile/${profile.username}`}
-/>
+                url={`${
+                  process.env.NEXT_PUBLIC_BASE_URL ||
+                  'https://career-tap.vercel.app'
+                }/profile/${profile.username}`}
+              />
             </div>
           </>
         )}
