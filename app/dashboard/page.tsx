@@ -1,3 +1,4 @@
+// app/dashboard/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -8,7 +9,7 @@ import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import QRCodeGenerator from '../components/QRCodeGenerator';
 import NFCWriter from '../components/NFCWriter';
-import { analytics, logEvent } from '@/lib/firebase'; 
+import { analytics, logEvent } from '@/lib/firebase';
 import {
   Eye,
   Share2,
@@ -23,8 +24,7 @@ import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import universities from '@/lib/universities.json';
 import majors from '@/lib/majors.json';
-
-
+import { reserveUsername } from '@/lib/username'; // ✅ NEW
 
 type Option = { value: string; label: string };
 
@@ -65,10 +65,9 @@ export default function DashboardPage() {
   useEffect(() => setMounted(true), []);
 
   // ✅ Track dashboard visits
-useEffect(() => {
-  if (analytics) logEvent(analytics, 'page_view', { page: 'dashboard' });
-}, []);
-
+  useEffect(() => {
+    if (analytics) logEvent(analytics, 'page_view', { page: 'dashboard' });
+  }, []);
 
   useEffect(() => {
     if (!loading && user) loadProfile();
@@ -143,8 +142,17 @@ useEffect(() => {
     }
     setSaving(true);
     try {
+      // ✅ Reserve unique username atomically
+      const reserved = await reserveUsername({
+        uid: user.uid,
+        newUsername: formData.username,
+        oldUsername: profileData?.username,
+      });
+      setFormData((p) => ({ ...p, username: reserved }));
+
       const profileWithStats = {
         ...formData,
+        username: reserved, // ensure saved
         views: profileData?.views || 0,
         clicks: profileData?.clicks || 0,
         createdAt: profileData?.createdAt || new Date().toISOString(),
@@ -153,22 +161,20 @@ useEffect(() => {
       setProfileData(profileWithStats);
       setIsEditing(false);
       showToast('✅ Profile saved!');
-    } catch {
-      showToast('❌ Error saving profile.');
+    } catch (err: any) {
+      showToast(err?.message || '❌ Error saving profile.');
     } finally {
       setSaving(false);
     }
   };
 
-
   const handleShareProfile = async () => {
     if (!profileData?.username) return;
 
-      // ✅ Track share_profile_click
-if (analytics) logEvent(analytics, 'share_profile_click', { user: user?.uid || 'anonymous' });
+    if (analytics) logEvent(analytics, 'share_profile_click', { user: user?.uid || 'anonymous' });
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
-const profileUrl = `${baseUrl}/profile/${profileData.username}`;
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
+    const profileUrl = `${baseUrl}/profile/${profileData.username}`;
 
     if (navigator.share) {
       try {
@@ -206,12 +212,12 @@ const profileUrl = `${baseUrl}/profile/${profileData.username}`;
   }
 
   const required = ['name', 'username', 'school', 'major', 'bio', 'email', 'photoUrl', 'resumeUrl'];
-  const done = required.filter((f) => formData[f as keyof typeof formData]);
+  const done = required.filter((f) => (formData as any)[f]);
   const completion = Math.round((done.length / required.length) * 100);
-// Build profile URL dynamically
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
-const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.username}` : '';
 
+  // Build profile URL dynamically
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
+  const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.username}` : '';
 
   // --- Edit view ---
   if (isEditing) {
@@ -304,6 +310,7 @@ const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.use
               onChange={(e) => setFormData({ ...formData, graduationYear: e.target.value })}
               className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
             />
+
             <input
               type="email"
               placeholder="Email *"
@@ -311,52 +318,50 @@ const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.use
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
             />
+
             <input
-  type="url"
-  placeholder="LinkedIn URL (optional)"
-  value={formData.linkedin || ''}
-  onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
-  className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
-/>
-
-
+              type="url"
+              placeholder="LinkedIn URL (optional)"
+              value={formData.linkedin || ''}
+              onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
+              className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
+            />
 
             {/* Resume upload */}
-<div className="flex flex-col items-start space-y-2">
-  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-    Upload Resume (PDF)
-  </label>
-  <label className="cursor-pointer bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-all flex items-center gap-2 text-sm sm:text-base">
-    {resumeUploading ? (
-      <>
-        <Loader2 className="animate-spin w-5 h-5 text-white" /> Uploading...
-      </>
-    ) : (
-      <>
-        <FileText className="w-5 h-5" />
-        {formData.resumeUrl ? 'Replace Resume' : 'Upload Resume'}
-      </>
-    )}
-    <input
-      type="file"
-      accept="application/pdf"
-      onChange={handleResumeUpload}
-      className="hidden"
-    />
-  </label>
+            <div className="flex flex-col items-start space-y-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Upload Resume (PDF)
+              </label>
+              <label className="cursor-pointer bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-all flex items-center gap-2 text-sm sm:text-base">
+                {resumeUploading ? (
+                  <>
+                    <Loader2 className="animate-spin w-5 h-5 text-white" /> Uploading...
+                  </>
+                ) : (
+                  <>
+                    <FileText className="w-5 h-5" />
+                    {formData.resumeUrl ? 'Replace Resume' : 'Upload Resume'}
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={handleResumeUpload}
+                  className="hidden"
+                />
+              </label>
 
-  {formData.resumeUrl && (
-    <a
-      href={formData.resumeUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-purple-600 dark:text-purple-400 text-sm font-medium hover:underline"
-    >
-      View Uploaded Resume
-    </a>
-  )}
-</div>
-
+              {formData.resumeUrl && (
+                <a
+                  href={formData.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-600 dark:text-purple-400 text-sm font-medium hover:underline"
+                >
+                  View Uploaded Resume
+                </a>
+              )}
+            </div>
 
             <textarea
               placeholder="Bio / Tagline *"
@@ -527,21 +532,21 @@ const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.use
             </div>
             <NFCWriter url={profileUrl} />
 
-            {/* 💼 Career Tap Pro – Coming Soon */}
-<div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg text-center border border-purple-200/30 dark:border-white/5 transition-all hover:shadow-xl hover:scale-[1.01] duration-300">
-  <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-    Career Tap Pro — Coming Soon
-  </h2>
-  <p className="text-gray-600 dark:text-gray-400 mb-4">
-    Unlock advanced analytics, recruiter insights, and custom branding for your profile.
-  </p>
-  <button
-    disabled
-    className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold cursor-not-allowed opacity-80"
-  >
-    Join the Waitlist 🚀
-  </button>
-</div>
+            {/* 💼 Career Tap Pro — Coming Soon */}
+            <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg text-center border border-purple-200/30 dark:border-white/5 transition-all hover:shadow-xl hover:scale-[1.01] duration-300">
+              <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                Career Tap Pro — Coming Soon
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">
+                Unlock advanced analytics, recruiter insights, and custom branding for your profile.
+              </p>
+              <button
+                disabled
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold cursor-not-allowed opacity-80"
+              >
+                Join the Waitlist 🚀
+              </button>
+            </div>
 
           </div>
         </div>

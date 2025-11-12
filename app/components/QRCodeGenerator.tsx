@@ -1,6 +1,7 @@
+// app/components/QRCodeGenerator.tsx
 'use client';
 
-import { QrCode } from 'lucide-react';
+import QRCode from 'react-qr-code';
 
 interface QRCodeGeneratorProps {
   url: string;
@@ -9,16 +10,12 @@ interface QRCodeGeneratorProps {
 export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
   const baseUrl =
     process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app';
-  const finalUrl = url.startsWith('http')
-    ? url
-    : `${baseUrl}/profile/${url}`;
+  const finalUrl = url.startsWith('http') ? url : `${baseUrl}/profile/${url}`;
 
   return (
     <div className="flex flex-col items-center gap-4 p-6 bg-white rounded-2xl shadow-lg">
       <div className="p-4 bg-gray-100 rounded-xl">
-        <div className="w-48 h-48 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-          <QrCode className="w-32 h-32 text-white" />
-        </div>
+        <QRCode value={finalUrl} size={192} />
       </div>
       <p className="text-sm text-gray-600 text-center">Scan to view profile</p>
       <a

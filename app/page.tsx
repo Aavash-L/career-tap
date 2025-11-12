@@ -1,24 +1,22 @@
+// app/page.tsx
 'use client';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Zap, ArrowRight, QrCode } from 'lucide-react';
 import QRCode from 'react-qr-code';
-import { analytics, logEvent } from '@/lib/firebase'; // ✅ added this line
+import { analytics, logEvent } from '@/lib/firebase';
 
 export default function LandingPage() {
   const router = useRouter();
-  const demoLink = `${process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app"}/demo`;
+  const demoLink = `${process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app'}/demo`;
 
-
-  // ✅ Log Firebase Analytics page view
   useEffect(() => {
     if (analytics) logEvent(analytics, 'page_view', { page: 'landing' });
   }, []);
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-[#0e1117] dark:via-[#0e1117] dark:to-[#0e1117] text-gray-900 dark:text-gray-100 transition-colors duration-300">
-      {/* Hero */}
       <section className="flex flex-col items-center justify-center text-center px-6 py-24 sm:py-32 relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-400 via-pink-400 to-blue-400"></div>
         <div className="relative z-10 max-w-3xl">
@@ -44,7 +42,7 @@ export default function LandingPage() {
               <ArrowRight className="w-5 h-5" />
             </button>
             <button
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push('/demo')}
               className="px-6 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl font-semibold hover:shadow transition-all"
             >
               View Demo
@@ -53,7 +51,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Feature Highlights */}
       <section className="px-6 py-16 sm:py-24 bg-white/60 dark:bg-[#1b1f2a]/60 backdrop-blur-sm transition-colors duration-300">
         <div className="max-w-5xl mx-auto grid sm:grid-cols-3 gap-8 text-center">
           {[
@@ -74,7 +71,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* NEW: Join the Beta Section */}
       <section className="px-6 py-20 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:from-[#111827] dark:via-[#0e1117] dark:to-[#111827] text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-purple-400 via-pink-400 to-blue-400"></div>
         <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
@@ -82,8 +78,7 @@ export default function LandingPage() {
             Join the Beta 🚀
           </h2>
           <p className="text-gray-700 dark:text-gray-300 mb-8 max-w-2xl">
-            Scan the QR code below or click to sign up for early access.  
-            Be one of the first to experience the future of digital networking.
+            Scan the QR code below or click to sign up for early access.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
@@ -102,7 +97,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="text-center py-6 text-gray-600 dark:text-gray-400 text-sm border-t border-gray-200/40 dark:border-white/10">
         © {new Date().getFullYear()} Career Tap · All Rights Reserved ⚡
       </footer>

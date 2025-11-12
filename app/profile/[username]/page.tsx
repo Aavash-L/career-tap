@@ -1,3 +1,4 @@
+// app/profile/[username]/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -40,11 +41,23 @@ export default function PublicProfilePage() {
         const profileData = userDoc.data();
         setProfile(profileData);
 
-        // increment views
-        await updateDoc(doc(db, 'users', userDoc.id), {
-          views: increment(1),
-          viewTimestamps: arrayUnion(new Date().toISOString()),
-        });
+        try {
+          const key = `ct_viewed_${username}`;
+          const last = Number(localStorage.getItem(key) || 0);
+          const now = Date.now();
+          if (now - last > 60_000) {
+            await updateDoc(doc(db, 'users', userDoc.id), {
+              views: increment(1),
+              viewTimestamps: arrayUnion(new Date().toISOString()),
+            });
+            localStorage.setItem(key, String(now));
+          }
+        } catch {
+          await updateDoc(doc(db, 'users', userDoc.id), {
+            views: increment(1),
+            viewTimestamps: arrayUnion(new Date().toISOString()),
+          });
+        }
       } else {
         setNotFound(true);
       }
@@ -56,7 +69,6 @@ export default function PublicProfilePage() {
     }
   };
 
-  // ------------------ LOADING ------------------
   if (loading)
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-[#0e1117] flex flex-col items-center justify-center text-center px-4 transition-colors duration-300">
@@ -67,7 +79,6 @@ export default function PublicProfilePage() {
       </div>
     );
 
-  // ------------------ NOT FOUND ------------------
   if (notFound || !profile)
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-[#0e1117] flex flex-col items-center justify-center text-center px-4 transition-colors duration-300">
@@ -76,11 +87,7 @@ export default function PublicProfilePage() {
           Profile Not Found
         </h1>
         <p className="text-gray-700 dark:text-gray-400 mb-8 text-lg">
-          The profile{' '}
-          <span className="font-semibold text-purple-600 dark:text-purple-400">
-            @{username}
-          </span>{' '}
-          doesn’t exist or may have been removed.
+          The profile <span className="font-semibold text-purple-600 dark:text-purple-400">@{username}</span> doesn’t exist or may have been removed.
         </p>
         <button
           onClick={() => router.push('/')}
@@ -91,19 +98,16 @@ export default function PublicProfilePage() {
       </div>
     );
 
-  // ------------------ PROFILE PAGE ------------------
   return (
     <div className="min-h-screen px-3 sm:px-4 py-6 sm:py-8 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-[#0e1117] dark:via-[#0e1117] dark:to-[#0e1117] transition-colors duration-300">
       <div className="max-w-3xl mx-auto w-full">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 text-center">
+        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 text-center">
           <Zap className="w-6 sm:w-7 h-6 sm:h-7 text-blue-600 dark:text-purple-400" />
           <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
             Career Tap Profile
           </h1>
         </div>
 
-        {/* Profile Card wrapper + name row w/ verified badge */}
         <div className="bg-white dark:bg-[#1b1f2a] rounded-3xl shadow-2xl p-5 sm:p-6 transition-colors duration-300 space-y-4">
           <div className="flex items-center justify-center gap-2">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -116,11 +120,9 @@ export default function PublicProfilePage() {
             )}
           </div>
 
-          {/* Your existing profile UI */}
           <ProfileCard profile={profile} />
         </div>
 
-        {/* Back Button */}
         <div className="mt-8 sm:mt-10 flex justify-center">
           <button
             onClick={() => router.push('/dashboard')}
@@ -133,10 +135,7 @@ export default function PublicProfilePage() {
       </div>
 
       <footer className="text-center mt-10 text-gray-600 dark:text-gray-400 text-sm transition-colors duration-300">
-        Powered by{' '}
-        <span className="font-semibold text-purple-600 dark:text-purple-400">
-          Career Tap
-        </span>
+        Powered by <span className="font-semibold text-purple-600 dark:text-purple-400">Career Tap</span>
       </footer>
     </div>
   );
