@@ -11,6 +11,9 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  query,
+  limit,
+  orderBy, 
 } from 'firebase/firestore';
 import {
   Loader2,
@@ -88,7 +91,8 @@ export default function AdminPage() {
     const fetchUsers = async () => {
       setLoadingUsers(true);
       try {
-        const snapshot = await getDocs(collection(db, 'users'));
+        const q = query(collection(db, 'users'), orderBy('views', 'desc'), limit(500)); // or just limit(500)
+        const snapshot = await getDocs(q);
         const list = snapshot.docs.map((d) => ({
           id: d.id,
           ...d.data(),
