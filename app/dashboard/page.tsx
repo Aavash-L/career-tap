@@ -600,7 +600,7 @@ export default function DashboardPage() {
                   <span className="text-3xl text-gray-400 font-display">{profileData?.name?.[0]?.toUpperCase()}</span>
                 </div>
               )}
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white font-display mb-1">{profileData?.name}</h3>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{profileData?.name}</h3>
               <p className="text-purple-600 dark:text-pink-500 font-medium mb-2">@{profileData?.username}</p>
               <p className="text-gray-600 dark:text-gray-400 text-sm">
                 {profileData?.major} at {profileData?.school}

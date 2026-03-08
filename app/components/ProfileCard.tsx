@@ -108,7 +108,7 @@ END:VCARD`;
 
         {/* Info */}
         <div className="text-center mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-1 break-words">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-1 break-words">
             {profile.name}
           </h1>
           <p className="text-base sm:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
