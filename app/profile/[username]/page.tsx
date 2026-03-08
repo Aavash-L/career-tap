@@ -32,27 +32,38 @@ export default function PublicProfilePage() {
   }, [username]);
 
   const loadProfile = async () => {
-    if (username.toLowerCase() === 'demo-user') {
-      setProfile({
-        name: 'Jane Doe (Demo User)',
-        username: 'demo-user',
-        school: 'University of Technology',
-        major: 'Computer Science',
-        graduationYear: '2025',
-        bio: 'Aspiring Software Engineer passionate about 3D interfaces and full-stack development. Scan the QR code to connect!',
-        email: 'jane.demo@example.com',
-        linkedin: 'https://linkedin.com',
-        verified: true,
-        resumeUrl: '#',
-      });
-      setLoading(false);
-      return;
-    }
-
     try {
+      const dbUsername = String(username);
+      const lowerUsername = dbUsername.toLowerCase();
+
+      if (lowerUsername === 'demo-user') {
+        setProfile({
+          name: 'Jane Doe (Demo User)',
+          username: 'demo-user',
+          school: 'University of Technology',
+          major: 'Computer Science',
+          graduationYear: '2025',
+          bio: 'Aspiring Software Engineer passionate about 3D interfaces and full-stack development. Scan the QR code to connect!',
+          email: 'jane.demo@example.com',
+          linkedin: 'https://linkedin.com',
+          verified: true,
+          resumeUrl: '#',
+        });
+        setLoading(false);
+        return;
+      }
+
       const usersRef = collection(db, 'users');
-      const q = query(usersRef, where('username', '==', username.toLowerCase()));
-      const querySnapshot = await getDocs(q);
+
+      // Try exact match first
+      let q = query(usersRef, where('username', '==', dbUsername));
+      let querySnapshot = await getDocs(q);
+
+      // If empty, try fallback to lowercase match (handles new lowercase saves)
+      if (querySnapshot.empty) {
+        q = query(usersRef, where('username', '==', lowerUsername));
+        querySnapshot = await getDocs(q);
+      }
 
       if (!querySnapshot.empty) {
         const userDoc = querySnapshot.docs[0];

@@ -136,10 +136,10 @@ export default function LandingPage() {
           <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row items-center justify-center gap-10">
             <motion.div
               whileHover={{ scale: 1.05, rotateY: 10, rotateX: 5 }}
-              className="bg-white dark:bg-[#1b1f2a] p-8 rounded-3xl shadow-3d border border-purple-100 dark:border-purple-900/30 relative group"
+              className="bg-white p-6 sm:p-8 rounded-3xl shadow-3d border border-purple-100 dark:border-purple-900/30 relative group flex items-center justify-center"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-custom-purple to-custom-pink opacity-0 group-hover:opacity-10 rounded-3xl transition-opacity duration-300" />
-              <QRCode value={signupLink} size={180} fgColor="currentColor" className="text-gray-900 dark:text-white" />
+              <QRCode value={signupLink} size={180} />
             </motion.div>
 
             <motion.button

@@ -77,10 +77,10 @@ export default function NFCWriter({ url }: NFCWriterProps) {
         </p>
         <div className="flex flex-col gap-3 items-center justify-center mt-3">
           <button
-            disabled
-            className="w-full px-5 py-3 bg-gray-400 dark:bg-gray-800 text-white rounded-xl font-semibold cursor-not-allowed transition-all text-center flex items-center justify-center gap-2"
+            onClick={() => alert("Creating a real Apple Wallet pass requires an Apple Developer Account and signed .pkpass certificates. For this web demo, this feature is simulated.")}
+            className="w-full px-5 py-3 bg-gray-900 border border-gray-700 text-white rounded-xl font-semibold hover:bg-gray-800 transition-all text-center flex items-center justify-center gap-2"
           >
-            <Wallet className="w-5 h-5" /> Wallet (Coming Soon)
+            <Wallet className="w-5 h-5" /> Add to Apple Wallet
           </button>
           <button
             onClick={handleShare}
