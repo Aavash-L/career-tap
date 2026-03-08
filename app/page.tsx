@@ -25,6 +25,7 @@ const fadeInUp: Variants = {
 export default function LandingPage() {
   const router = useRouter();
   const demoLink = `${process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app'}/demo`;
+  const signupLink = `${process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app'}/signup`;
 
   useEffect(() => {
     if (analytics) logEvent(analytics, 'page_view', { page: 'landing' });
@@ -138,7 +139,7 @@ export default function LandingPage() {
               className="bg-white dark:bg-[#1b1f2a] p-8 rounded-3xl shadow-3d border border-purple-100 dark:border-purple-900/30 relative group"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-custom-purple to-custom-pink opacity-0 group-hover:opacity-10 rounded-3xl transition-opacity duration-300" />
-              <QRCode value={demoLink} size={180} fgColor="currentColor" className="text-gray-900 dark:text-white" />
+              <QRCode value={signupLink} size={180} fgColor="currentColor" className="text-gray-900 dark:text-white" />
             </motion.div>
 
             <motion.button

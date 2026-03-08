@@ -76,12 +76,12 @@ export default function NFCWriter({ url }: NFCWriterProps) {
           You can add your Career Tap card to Wallet or share it directly.
         </p>
         <div className="flex flex-col gap-3 items-center justify-center mt-3">
-          <a
-            href="/api/pass"
-            className="w-full px-5 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all text-center"
+          <button
+            disabled
+            className="w-full px-5 py-3 bg-gray-400 dark:bg-gray-800 text-white rounded-xl font-semibold cursor-not-allowed transition-all text-center flex items-center justify-center gap-2"
           >
-            Add to Wallet
-          </a>
+            <Wallet className="w-5 h-5" /> Wallet (Coming Soon)
+          </button>
           <button
             onClick={handleShare}
             className="w-full px-5 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
@@ -114,9 +114,8 @@ export default function NFCWriter({ url }: NFCWriterProps) {
 
       {status && (
         <p
-          className={`mt-3 text-sm ${
-            status.includes('✅') ? 'text-green-600' : 'text-gray-600'
-          }`}
+          className={`mt-3 text-sm ${status.includes('✅') ? 'text-green-600' : 'text-gray-600'
+            }`}
         >
           {status}
         </p>
