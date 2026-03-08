@@ -27,7 +27,7 @@ export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
         qrCode.current = new QRCodeStyling({
           width: 220,
           height: 220,
-          type: "svg",
+          type: "canvas",
           data: finalUrl,
           image: logoUrl,
           dotsOptions: {
@@ -38,7 +38,6 @@ export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
             color: "transparent",
           },
           imageOptions: {
-            crossOrigin: "anonymous",
             margin: 8,
             imageSize: 0.35,
           },
@@ -52,7 +51,8 @@ export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
           }
         });
 
-        if (qrRef.current && qrRef.current.children.length === 0) {
+        if (qrRef.current) {
+          qrRef.current.innerHTML = '';
           qrCode.current.append(qrRef.current);
         }
       } else {
@@ -76,13 +76,8 @@ export default function QRCodeGenerator({ url }: QRCodeGeneratorProps) {
     <div className="flex flex-col items-center gap-4">
       <div
         ref={qrRef}
-        className="p-3 bg-white rounded-2xl shadow-sm border border-gray-100 flex items-center justify-center relative overflow-hidden"
-      >
-        {/* Placeholder while loading */}
-        {!qrCode.current && (
-          <div className="w-[220px] h-[220px] bg-gray-50 animate-pulse rounded-xl" />
-        )}
-      </div>
+        className="p-3 bg-white rounded-2xl shadow-sm border border-gray-100 flex items-center justify-center relative overflow-hidden min-w-[244px] min-h-[244px]"
+      />
 
       <p className="text-sm font-medium text-gray-600 dark:text-gray-400 text-center">Scan to connect instantly</p>
 
