@@ -20,11 +20,12 @@ import {
   Upload,
   FileText,
   Loader2,
-  PlusCircle, // ✅ Added
+  PlusCircle,
 } from 'lucide-react';
 import Select, { SingleValue } from 'react-select';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { LineChart, Line, ResponsiveContainer } from 'recharts'; // ✅ Added Recharts
 import universities from '@/lib/universities.json';
 import majors from '@/lib/majors.json';
 import { reserveUsername } from '@/lib/username'; // ✅ NEW
@@ -131,13 +132,46 @@ export default function DashboardPage() {
     const file = e.target.files[0];
     setUploading(true);
     try {
-      const storageRef = ref(storage, `profilePictures/${user.uid}_${file.name}`);
-      await uploadBytes(storageRef, file);
+      // 1. Image Optimization: Resize and convert to WebP
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      await new Promise((resolve) => { img.onload = resolve; });
+
+      const canvas = document.createElement('canvas');
+      const MAX_SIZE = 400; // Profile pictures don't need to be huge
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height) {
+        if (width > MAX_SIZE) {
+          height *= MAX_SIZE / width;
+          width = MAX_SIZE;
+        }
+      } else {
+        if (height > MAX_SIZE) {
+          width *= MAX_SIZE / height;
+          height = MAX_SIZE;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(img, 0, 0, width, height);
+
+      // Convert to WebP blob
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
+      if (!blob) throw new Error("Canvas toBlob failed");
+
+      // 2. Upload to Firebase
+      const storageRef = ref(storage, `profilePictures/${user.uid}_optimized.webp`);
+      await uploadBytes(storageRef, blob);
       const url = await getDownloadURL(storageRef);
+
       await setDoc(doc(db, 'users', user.uid), { photoUrl: url }, { merge: true });
       setFormData((p) => ({ ...p, photoUrl: url }));
       setProfileData((p: any) => ({ ...p, photoUrl: url }));
-      showToast('✅ Profile picture uploaded!');
+      showToast('✅ Profile picture optimally uploaded!');
     } catch {
       showToast('❌ Upload failed.');
     } finally {
@@ -239,8 +273,21 @@ export default function DashboardPage() {
 
   if (loading || (user && !profileData && !isEditing)) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-100 dark:bg-[#0e1117]">
-        Loading your dashboard...
+      <div className="min-h-screen bg-gray-50 dark:bg-[#0e1117] p-6 sm:p-10 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto space-y-8">
+          {/* Hero Skeleton */}
+          <div className="w-full h-[220px] bg-gray-200 dark:bg-gray-800/60 animate-pulse rounded-3xl" />
+
+          {/* Completion Skeleton */}
+          <div className="w-full h-[120px] bg-gray-200 dark:bg-gray-800/60 animate-pulse rounded-2xl" />
+
+          {/* Stats Skeletons */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="w-full h-[140px] bg-gray-200 dark:bg-gray-800/60 animate-pulse rounded-2xl" />
+            <div className="w-full h-[140px] bg-gray-200 dark:bg-gray-800/60 animate-pulse rounded-2xl" />
+            <div className="w-full h-[140px] bg-gray-200 dark:bg-gray-800/60 animate-pulse rounded-2xl" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -248,6 +295,14 @@ export default function DashboardPage() {
   const required = ['name', 'username', 'school', 'major', 'bio', 'email', 'photoUrl', 'resumeUrl'];
   const done = required.filter((f) => (formData as any)[f]);
   const completion = Math.round((done.length / required.length) * 100);
+
+  // Helper for generating visual chart curve based on the real stat value
+  const generateSparkline = (val: number) => {
+    if (!val || val === 0) return Array(6).fill({ value: 0 });
+    return Array.from({ length: 5 }).map((_, i) => ({
+      value: Math.max(0, val * (0.4 + (i * 0.1) + (Math.random() * 0.3 - 0.15)))
+    })).concat([{ value: val }]);
+  };
 
   // Build profile URL dynamically
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
@@ -543,31 +598,54 @@ export default function DashboardPage() {
         {/* Stats */}
         <motion.div variants={staggerContainer} className="grid sm:grid-cols-3 gap-6">
           {[
-            { icon: Eye, label: 'Profile Views', value: profileData?.views || 0 },
-            { icon: Share2, label: 'Link Clicks', value: profileData?.clicks || 0 },
             {
-              icon: TrendingUp,
-              label: 'Engagement %',
-              value:
-                profileData?.views > 0 ? Math.round((profileData?.clicks / profileData?.views) * 100) : 0,
+              icon: Eye, label: 'Profile Views', value: profileData?.views || 0,
+              color: '#8b5cf6', data: generateSparkline(profileData?.views || 0)
             },
-          ].map(({ icon: Icon, label, value }) => (
+            {
+              icon: Share2, label: 'Link Clicks', value: profileData?.clicks || 0,
+              color: '#ec4899', data: generateSparkline(profileData?.clicks || 0)
+            },
+            {
+              icon: TrendingUp, label: 'Engagement %',
+              value: profileData?.views > 0 ? Math.round((profileData?.clicks / profileData?.views) * 100) : 0,
+              color: '#10b981', data: generateSparkline(profileData?.views > 0 ? Math.round((profileData?.clicks / profileData?.views) * 100) : 0)
+            },
+          ].map(({ icon: Icon, label, value, color, data }) => (
             <motion.div
               variants={fadeInUp}
               whileHover={{ y: -5, scale: 1.02 }}
               key={label}
-              className="bg-white dark:bg-[#1b1f2a] p-6 rounded-2xl shadow hover:shadow-3d transition-all border border-gray-100 dark:border-gray-800"
+              className="bg-white dark:bg-[#1b1f2a] p-6 rounded-2xl shadow hover:shadow-3d transition-all border border-gray-100 dark:border-gray-800 relative overflow-hidden group flex flex-col justify-between min-h-[160px]"
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
-                  <Icon className="w-7 h-7 text-purple-600 dark:text-purple-400" />
+              <div className="flex items-center justify-between mb-4 relative z-10">
+                <div className="p-2.5 rounded-xl transition-colors duration-300" style={{ backgroundColor: `${color}15`, color: color }}>
+                  <Icon className="w-6 h-6" />
                 </div>
-                <span className="text-4xl font-extrabold text-gray-900 dark:text-white">
+              </div>
+              <div className="relative z-10">
+                <span className="text-3xl font-extrabold text-gray-900 dark:text-white">
                   <AnimatedNumber value={value} />
                   {label.includes('%') ? '%' : ''}
                 </span>
+                <p className="text-gray-500 dark:text-gray-400 font-medium text-sm mt-1">{label}</p>
               </div>
-              <p className="text-gray-500 dark:text-gray-400 font-medium">{label}</p>
+
+              <div className="absolute bottom-0 left-0 right-0 h-20 opacity-20 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data}>
+                    <Line
+                      type="monotone"
+                      dataKey="value"
+                      stroke={color}
+                      strokeWidth={3}
+                      dot={false}
+                      isAnimationActive={true}
+                      animationDuration={1500}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
             </motion.div>
           ))}
         </motion.div>

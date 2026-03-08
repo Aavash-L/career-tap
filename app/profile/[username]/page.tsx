@@ -100,11 +100,20 @@ export default function PublicProfilePage() {
 
   if (loading)
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#0e1117] flex flex-col items-center justify-center text-center px-4 transition-colors duration-300">
-        <Zap className="w-12 h-12 text-purple-600 dark:text-purple-400 mb-4 animate-pulse" />
-        <p className="text-gray-700 dark:text-gray-300 text-lg font-medium">
-          Loading profile...
-        </p>
+      <div className="min-h-screen bg-gray-50 dark:bg-[#0e1117] flex flex-col items-center justify-center p-4 transition-colors duration-300">
+        <div className="w-full max-w-[400px] bg-white dark:bg-[#1b1f2a] rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-800 p-8 space-y-6">
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-28 h-28 rounded-full bg-gray-200 dark:bg-gray-800/50 animate-pulse" />
+            <div className="h-8 bg-gray-200 dark:bg-gray-800/50 rounded-lg animate-pulse w-3/4 mb-2" />
+            <div className="h-5 bg-gray-200 dark:bg-gray-800/50 rounded-md animate-pulse w-1/2" />
+          </div>
+          <div className="h-4 bg-gray-200 dark:bg-gray-800/50 rounded animate-pulse w-full" />
+          <div className="h-4 bg-gray-200 dark:bg-gray-800/50 rounded animate-pulse w-5/6" />
+          <div className="flex gap-3 pt-4">
+            <div className="h-12 bg-gray-200 dark:bg-gray-800/50 rounded-xl animate-pulse w-full" />
+            <div className="h-12 bg-gray-200 dark:bg-gray-800/50 rounded-xl animate-pulse w-full" />
+          </div>
+        </div>
       </div>
     );
 

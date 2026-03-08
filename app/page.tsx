@@ -8,6 +8,20 @@ import QRCode from 'react-qr-code';
 import { motion, Variants } from 'framer-motion';
 import { analytics, logEvent } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
+import ProfileCard from './components/ProfileCard';
+
+const MOCK_PROFILE = {
+  name: 'Jane Doe',
+  username: 'jane',
+  school: 'University of Technology',
+  major: 'Computer Science',
+  graduationYear: '2025',
+  bio: 'Aspiring Software Engineer passionate about 3D interfaces and full-stack development. Scan the QR code to connect!',
+  email: 'jane.demo@example.com',
+  linkedin: 'https://linkedin.com',
+  verified: true,
+  resumeUrl: '#',
+};
 
 const staggerContainer: Variants = {
   hidden: { opacity: 0 },
@@ -37,46 +51,76 @@ export default function LandingPage() {
         variants={staggerContainer}
         initial="hidden"
         animate="show"
-        className="flex flex-col items-center justify-center text-center px-6 py-24 sm:py-32 relative overflow-hidden flex-grow"
+        className="flex flex-col items-center justify-center px-6 py-20 sm:py-32 relative overflow-hidden flex-grow"
       >
         <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-400 via-custom-pink to-custom-blue"></div>
-        <motion.div className="relative z-10 max-w-3xl" variants={staggerContainer}>
-          <motion.div variants={fadeInUp} className="flex items-center justify-center gap-2 mb-6 cursor-default">
-            <motion.div whileHover={{ rotate: 15, scale: 1.1 }} transition={{ type: "spring", stiffness: 300 }}>
-              <Zap className="w-8 h-8 text-custom-purple dark:text-purple-400 drop-shadow-glow" />
+
+        <div className="relative z-10 max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-8 items-center w-full">
+          {/* Left Text Content */}
+          <motion.div className="flex flex-col items-center lg:items-start text-center lg:text-left" variants={staggerContainer}>
+            <motion.div variants={fadeInUp} className="flex items-center gap-2 mb-6 cursor-default bg-white/50 dark:bg-gray-800/50 backdrop-blur-md px-4 py-2 rounded-full border border-purple-100 dark:border-purple-900/30">
+              <motion.div whileHover={{ rotate: 15, scale: 1.1 }} transition={{ type: "spring", stiffness: 300 }}>
+                <Zap className="w-5 h-5 text-custom-purple dark:text-purple-400 drop-shadow-glow" />
+              </motion.div>
+              <span className="font-bold tracking-wide text-sm text-gray-800 dark:text-gray-200 uppercase">Career Tap</span>
             </motion.div>
-            <span className="text-3xl sm:text-4xl font-bold tracking-tight">Career Tap</span>
+
+            <motion.h1 variants={fadeInUp} className="text-5xl sm:text-6xl md:text-7xl font-extrabold mb-6 leading-[1.1] bg-gradient-to-r from-custom-purple to-custom-pink bg-clip-text text-transparent drop-shadow-sm">
+              Connect Smarter.<br />Share Instantly. ⚡
+            </motion.h1>
+
+            <motion.p variants={fadeInUp} className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-xl font-medium leading-relaxed">
+              Your all-in-one digital networking card built for modern students and professionals. Ditch the paper, upgrade to digital.
+            </motion.p>
+
+            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+              <motion.button
+                whileHover={{ scale: 1.05, boxShadow: "0px 10px 30px -10px rgba(147, 51, 234, 0.5)" }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push('/login')}
+                className="px-8 py-4 bg-gradient-to-r from-custom-purple to-custom-pink text-white rounded-2xl font-bold text-lg hover:shadow-glow transition-all flex items-center justify-center gap-2 relative overflow-hidden group w-full sm:w-auto"
+              >
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
+                <span className="relative z-10">Get Started</span>
+                <ArrowRight className="w-5 h-5 relative z-10" />
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push('/demo')}
+                className="px-8 py-4 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md border border-gray-200/50 dark:border-gray-700/50 text-gray-900 dark:text-white rounded-2xl font-bold text-lg shadow-sm hover:shadow-lg transition-all w-full sm:w-auto flex justify-center"
+              >
+                View Demo
+              </motion.button>
+            </motion.div>
           </motion.div>
 
-          <motion.h1 variants={fadeInUp} className="text-4xl sm:text-6xl md:text-7xl font-extrabold mb-6 leading-tight bg-gradient-to-r from-custom-purple to-custom-pink bg-clip-text text-transparent drop-shadow-sm">
-            Connect Smarter.<br />Share Instantly. ⚡
-          </motion.h1>
+          {/* Right 3D Visual Anchor */}
+          <motion.div
+            variants={fadeInUp}
+            className="hidden lg:flex justify-center items-center perspective-[2000px] relative w-full h-full min-h-[500px]"
+          >
+            {/* Ambient Background Glow for the Card */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-[100px] pointer-events-none" />
 
-          <motion.p variants={fadeInUp} className="text-lg sm:text-xl md:text-2xl text-gray-700 dark:text-gray-300 mb-10 max-w-2xl mx-auto font-medium">
-            Your all-in-one digital networking card built for modern students and professionals.
-          </motion.p>
-
-          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row justify-center gap-4">
-            <motion.button
-              whileHover={{ scale: 1.05, boxShadow: "0px 10px 30px -10px rgba(147, 51, 234, 0.5)" }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => router.push('/login')}
-              className="px-8 py-4 bg-gradient-to-r from-custom-purple to-custom-pink text-white rounded-2xl font-bold text-lg hover:shadow-glow transition-all flex items-center justify-center gap-2 relative overflow-hidden group"
+            <motion.div
+              animate={{
+                rotateY: [-5, 5, -5],
+                rotateX: [2, 8, 2],
+                y: [-15, 15, -15]
+              }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="relative z-10 w-full max-w-[400px] pointer-events-none transform-style-preserve-3d"
+              style={{ transformStyle: 'preserve-3d' }}
             >
-              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
-              <span className="relative z-10">Get Started</span>
-              <ArrowRight className="w-5 h-5 relative z-10" />
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => router.push('/demo')}
-              className="px-8 py-4 bg-white/50 dark:bg-gray-900/50 backdrop-blur-md border border-gray-200/50 dark:border-gray-700/50 rounded-2xl font-bold text-lg shadow-sm hover:shadow-3d transition-all"
-            >
-              View Demo
-            </motion.button>
+              <div
+                className="absolute inset-0 bg-gradient-to-br from-white/40 to-white/10 dark:from-white/10 dark:to-white/5 rounded-[2.5rem] blur-xl opacity-50 -z-10"
+                style={{ transform: 'translateZ(-20px)' }}
+              />
+              <ProfileCard profile={MOCK_PROFILE} isPreview={true} />
+            </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
 
         {/* Floating background elements for 3D feel */}
         <motion.div

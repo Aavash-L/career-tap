@@ -220,6 +220,31 @@ END:VCARD`;
           </>
         )}
       </div>
+
+      {/* Sticky Mobile Action Bar */}
+      {!isPreview && (
+        <div className="fixed bottom-0 left-0 right-0 p-4 pb-safe bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 sm:hidden z-[100] animate-in slide-in-from-bottom-6">
+          <div className="flex gap-3 max-w-md mx-auto">
+            {profile.linkedin && (
+              <button
+                onClick={() => {
+                  logClick('linkedin');
+                  window.open(profile.linkedin, '_blank');
+                }}
+                className="flex-1 flex items-center justify-center gap-2 py-3.5 px-3 bg-[#0a66c2] text-white rounded-xl shadow-md font-bold text-sm transition-all active:scale-95"
+              >
+                <Linkedin className="w-5 h-5" /> Connect
+              </button>
+            )}
+            <button
+              onClick={handleSaveContact}
+              className="flex-1 flex items-center justify-center gap-2 py-3.5 px-3 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-xl shadow-md font-bold text-sm transition-all active:scale-95"
+            >
+              <Download className="w-5 h-5" /> Save Contact
+            </button>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }
