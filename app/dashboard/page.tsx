@@ -25,6 +25,29 @@ import 'react-circular-progressbar/dist/styles.css';
 import universities from '@/lib/universities.json';
 import majors from '@/lib/majors.json';
 import { reserveUsername } from '@/lib/username'; // ✅ NEW
+import { motion, Variants, useMotionValue, useSpring, useTransform } from 'framer-motion';
+
+const staggerContainer: Variants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+};
+
+const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } }
+};
+
+function AnimatedNumber({ value }: { value: number }) {
+  const motionValue = useMotionValue(0);
+  const springValue = useSpring(motionValue, { stiffness: 50, damping: 20 });
+  const rounded = useTransform(springValue, (latest) => Math.round(latest));
+
+  useEffect(() => {
+    motionValue.set(value);
+  }, [value, motionValue]);
+
+  return <motion.span>{rounded}</motion.span>;
+}
 
 type Option = { value: string; label: string };
 
@@ -183,7 +206,7 @@ export default function DashboardPage() {
           text: 'Check out my Career Tap profile!',
           url: profileUrl,
         });
-      } catch {}
+      } catch { }
     } else {
       await navigator.clipboard.writeText(profileUrl);
       showToast('🔗 Profile link copied!');
@@ -381,9 +404,8 @@ export default function DashboardPage() {
               <button
                 onClick={handleSaveProfile}
                 disabled={saving}
-                className={`px-6 py-3 rounded-xl text-white font-semibold ${
-                  saving ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-lg'
-                }`}
+                className={`px-6 py-3 rounded-xl text-white font-semibold ${saving ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-lg'
+                  }`}
               >
                 {saving ? 'Saving...' : 'Save Profile'}
               </button>
@@ -401,40 +423,49 @@ export default function DashboardPage() {
         id="toast"
         className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1b1f2a] text-white px-5 py-3 rounded-xl shadow-lg opacity-0 translate-y-4 transition-all z-50 text-sm"
       />
-      <div className="max-w-6xl mx-auto p-6 sm:p-8 space-y-8">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+        className="max-w-6xl mx-auto p-6 sm:p-8 space-y-8"
+      >
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-purple-600/10 via-pink-600/10 to-blue-600/10 p-8 sm:p-10 shadow">
+        <motion.div variants={fadeInUp} className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-purple-600/10 via-pink-600/10 to-blue-600/10 p-8 sm:p-10 shadow transition-all hover:shadow-glow">
           <h1 className="text-3xl font-bold mb-2">
             Welcome back,{' '}
-            <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent drop-shadow-sm">
               {profileData?.name}
             </span>
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            Connect smarter. <span className="font-semibold">Share instantly.</span> ⚡
+            Connect smarter. <span className="font-semibold text-purple-600 dark:text-purple-400">Share instantly.</span> ⚡
           </p>
-          <div className="flex flex-wrap gap-3">
-            <button
+          <div className="flex flex-wrap gap-4">
+            <motion.button
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setIsEditing(true)}
-              className="px-5 py-2.5 bg-white dark:bg-gray-900 rounded-xl font-semibold hover:shadow"
+              className="px-6 py-3 bg-white dark:bg-gray-900 rounded-xl font-semibold shadow hover:shadow-md transition-all flex items-center gap-2 border border-gray-100 dark:border-gray-800"
             >
-              <Edit className="inline w-4 h-4 mr-1" />
+              <Edit className="w-4 h-4" />
               Edit Profile
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.05, boxShadow: "0px 10px 30px -10px rgba(147, 51, 234, 0.5)" }}
+              whileTap={{ scale: 0.95 }}
               onClick={handleShareProfile}
-              className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg flex items-center gap-2"
+              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold shadow hover:shadow-glow transition-all flex items-center gap-2"
             >
               <Share2 className="w-4 h-4" /> Share Profile
-            </button>
+            </motion.button>
           </div>
-          <span className="absolute right-6 bottom-2 text-8xl font-extrabold text-purple-500/10 select-none">
+          <span className="absolute right-6 bottom-2 text-8xl font-extrabold text-purple-600/5 dark:text-purple-500/10 select-none hidden sm:block">
             Career Tap
           </span>
-        </div>
+        </motion.div>
 
         {completion < 100 && (
-          <div className="flex items-center gap-6 bg-white dark:bg-[#1b1f2a] rounded-2xl p-6 shadow">
+          <motion.div variants={fadeInUp} className="flex items-center gap-6 bg-white dark:bg-[#1b1f2a] rounded-2xl p-6 shadow hover:shadow-md transition-all">
             <div className="w-20 h-20">
               <CircularProgressbar
                 value={completion}
@@ -447,14 +478,14 @@ export default function DashboardPage() {
               />
             </div>
             <div>
-              <h3 className="text-lg font-semibold">Profile Completion</h3>
-              <p className="text-gray-500 dark:text-gray-400">Fill in more details to reach 100%!</p>
+              <h3 className="text-lg font-semibold mb-1">Profile Completion</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm">Fill in more details to reach 100% and impress recruiters!</p>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* Stats */}
-        <div className="grid sm:grid-cols-3 gap-6">
+        <motion.div variants={staggerContainer} className="grid sm:grid-cols-3 gap-6">
           {[
             { icon: Eye, label: 'Profile Views', value: profileData?.views || 0 },
             { icon: Share2, label: 'Link Clicks', value: profileData?.clicks || 0 },
@@ -465,92 +496,124 @@ export default function DashboardPage() {
                 profileData?.views > 0 ? Math.round((profileData?.clicks / profileData?.views) * 100) : 0,
             },
           ].map(({ icon: Icon, label, value }) => (
-            <div key={label} className="bg-white dark:bg-[#1b1f2a] p-6 rounded-2xl shadow hover:shadow-lg">
-              <div className="flex items-center justify-between">
-                <Icon className="w-7 h-7 text-purple-600" />
-                <span className="text-3xl font-bold">{value}</span>
+            <motion.div
+              variants={fadeInUp}
+              whileHover={{ y: -5, scale: 1.02 }}
+              key={label}
+              className="bg-white dark:bg-[#1b1f2a] p-6 rounded-2xl shadow hover:shadow-3d transition-all border border-gray-100 dark:border-gray-800"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+                  <Icon className="w-7 h-7 text-purple-600 dark:text-purple-400" />
+                </div>
+                <span className="text-4xl font-extrabold text-gray-900 dark:text-white">
+                  <AnimatedNumber value={value} />
+                  {label.includes('%') ? '%' : ''}
+                </span>
               </div>
-              <p className="text-gray-600 dark:text-gray-400 mt-2 font-medium">{label}</p>
-            </div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">{label}</p>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Main cards */}
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow space-y-5">
+        <motion.div variants={staggerContainer} className="grid md:grid-cols-2 gap-8">
+          <motion.div variants={fadeInUp} className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 space-y-6 hover:shadow-3d transition-all">
             <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-semibold">Your Profile</h2>
-              <button
+              <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Your Profile</h2>
+              <motion.button
+                whileHover={{ scale: 1.1, rotate: 15 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={() => setIsEditing(true)}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors"
+                title="Edit Profile"
               >
-                <Edit className="w-5 h-5 text-gray-500" />
-              </button>
+                <Edit className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+              </motion.button>
             </div>
 
-            {profileData?.photoUrl && (
-              <img
-                src={profileData.photoUrl}
-                className="w-24 h-24 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700"
-                alt=""
-              />
-            )}
-            <p className="font-semibold">{profileData?.name}</p>
-            <p className="text-gray-500">@{profileData?.username}</p>
-            <p className="text-gray-500">
-              {profileData?.major} at {profileData?.school}
-            </p>
-            <p className="text-gray-500">Class of {profileData?.graduationYear}</p>
+            <div className="flex flex-col items-center text-center pb-4 border-b border-gray-100 dark:border-gray-800">
+              {profileData?.photoUrl ? (
+                <img
+                  src={profileData.photoUrl}
+                  className="w-28 h-28 rounded-full object-cover border-4 border-purple-100 dark:border-purple-900/50 shadow-md mb-4"
+                  alt="Profile Photo"
+                />
+              ) : (
+                <div className="w-28 h-28 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center border-4 border-gray-200 dark:border-gray-700 mb-4">
+                  <span className="text-3xl text-gray-400">{profileData?.name?.[0]?.toUpperCase()}</span>
+                </div>
+              )}
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white">{profileData?.name}</h3>
+              <p className="text-purple-600 dark:text-purple-400 font-medium mb-1">@{profileData?.username}</p>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
+                {profileData?.major} at {profileData?.school}
+              </p>
+              <p className="text-gray-500 dark:text-gray-500 text-xs mt-1 font-medium bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full inline-block">Class of {profileData?.graduationYear}</p>
+            </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-3">
-              <button
+            <div className="grid grid-cols-2 gap-4">
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => router.push(`/profile/${profileData.username}`)}
-                className="py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg"
+                className="py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold text-sm shadow hover:shadow-glow transition-all"
               >
-                View Profile
-              </button>
-              <button
+                View Live
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={handleShareProfile}
-                className="py-3 border dark:border-gray-700 rounded-xl font-semibold hover:shadow"
+                className="py-3 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl font-bold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center"
               >
-                <Share2 className="inline w-4 h-4 mr-1" />
-                Share
-              </button>
+                <Share2 className="w-4 h-4 mr-2" /> Share
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="space-y-6">
-            <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow">
-              <h2 className="text-2xl font-semibold mb-6">Share Your Profile</h2>
-              <QRCodeGenerator url={profileUrl} />
-              <button
+          <motion.div variants={fadeInUp} className="space-y-6">
+            <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 transition-all hover:shadow-3d flex flex-col items-center">
+              <h2 className="text-2xl font-bold mb-6 self-start text-gray-900 dark:text-white">Share Your Profile</h2>
+              <div className="p-4 bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 group transition-all hover:scale-[1.02]">
+                <QRCodeGenerator url={profileUrl} />
+              </div>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleShareProfile}
-                className="mt-6 w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg flex items-center justify-center gap-2"
+                className="w-full py-4 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-xl font-bold text-lg shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2"
               >
-                <Share2 className="w-5 h-5" /> Share Profile
-              </button>
+                <Share2 className="w-5 h-5" /> Copy Profile Link
+              </motion.button>
             </div>
-            <NFCWriter url={profileUrl} />
+
+            <div className="transform transition-all hover:scale-[1.01]">
+              <NFCWriter url={profileUrl} />
+            </div>
 
             {/* 💼 Career Tap Pro — Coming Soon */}
-            <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg text-center border border-purple-200/30 dark:border-white/5 transition-all hover:shadow-xl hover:scale-[1.01] duration-300">
-              <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                Career Tap Pro — Coming Soon
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400 mb-4">
-                Unlock advanced analytics, recruiter insights, and custom branding for your profile.
-              </p>
-              <button
-                disabled
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold cursor-not-allowed opacity-80"
-              >
-                Join the Waitlist 🚀
-              </button>
+            <div className="bg-[#1b1f2a] dark:bg-[#0e1117] p-6 sm:p-8 rounded-2xl shadow-xl text-center border overflow-hidden relative border-purple-500/30 transition-all hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] hover:-translate-y-1 duration-300">
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10" />
+              <div className="relative z-10">
+                <h2 className="text-2xl font-extrabold mb-3 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                  Career Tap <span className="text-white bg-purple-600 px-2 py-0.5 rounded-lg text-lg align-middle shadow-lg font-black italic ml-1">PRO</span>
+                </h2>
+                <p className="text-gray-400 mb-6 text-sm font-medium leading-relaxed">
+                  Unlock advanced analytics, recruiter insights, and custom branding for your networking profile.
+                </p>
+                <button
+                  disabled
+                  className="px-8 py-3.5 rounded-xl bg-white/10 text-white font-bold cursor-not-allowed border border-white/20 backdrop-blur-sm shadow-inner transition-colors"
+                >
+                  Coming Soon 🚀
+                </button>
+              </div>
             </div>
 
-          </div>
-        </div>
-      </div>
+          </motion.div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

@@ -1,0 +1,232 @@
+
+> career-tap@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.33
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+
+./app/dashboard/page.tsx
+98:6  Warning: React Hook useEffect has missing dependencies: 'loadProfile' and 'router'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/basic-features/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/11) ...
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\admin\page.js:1:17772)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\admin\page.js:1:16721) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '1413954387'
+}
+
+Error occurred prerendering page "/admin". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\admin\page.js:1:17772)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\admin\page.js:1:16721)
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\dashboard\page.js:1:126601)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\dashboard\page.js:1:125550) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '26360880'
+}
+
+Error occurred prerendering page "/dashboard". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\dashboard\page.js:1:126601)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\dashboard\page.js:1:125550)
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\signup\page.js:1:10948)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\signup\page.js:1:9897) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '556339663'
+}
+
+Error occurred prerendering page "/signup". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\signup\page.js:1:10948)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\signup\page.js:1:9897)
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\page.js:1:15719)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 11481 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\page.js:1:7016) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '1934274124'
+}
+
+Error occurred prerendering page "/". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\page.js:1:15719)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 11481 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\page.js:1:7016)
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\_not-found\page.js:1:7617)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\_not-found\page.js:1:6566) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '2821317136'
+}
+
+Error occurred prerendering page "/_not-found". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\_not-found\page.js:1:7617)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\_not-found\page.js:1:6566)
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\demo\page.js:1:9107)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\demo\page.js:1:8056) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '2014537040'
+}
+
+Error occurred prerendering page "/demo". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\demo\page.js:1:9107)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\demo\page.js:1:8056)
+   Generating static pages (2/11) 
+V [FirebaseError]: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\login\page.js:1:11238)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\login\page.js:1:10187) {
+  code: 'auth/invalid-api-key',
+  customData: { appName: '[DEFAULT]' },
+  digest: '33659858'
+}
+
+Error occurred prerendering page "/login". Read more: https://nextjs.org/docs/messages/prerender-error
+
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+    at y (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24571)
+    at v (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:24619)
+    at i.instanceFactory (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:78711)
+    at a.getOrInitializeService (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166713)
+    at a.initialize (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:4:166121)
+    at eB (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:62530)
+    at tP (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\chunks\513.js:18:79380)
+    at 20902 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\login\page.js:1:11238)
+    at t (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\webpack-runtime.js:1:128)
+    at 51813 (C:\Users\pgami\OneDrive\Desktop\career-tap\.next\server\app\login\page.js:1:10187)
+   Generating static pages (5/11) 
+   Generating static pages (8/11) 
+ ✓ Generating static pages (11/11)
+
+> Export encountered errors on following paths:
+	/_not-found/page: /_not-found
+	/admin/page: /admin
+	/dashboard/page: /dashboard
+	/demo/page: /demo
+	/login/page: /login
+	/page: /
+	/signup/page: /signup

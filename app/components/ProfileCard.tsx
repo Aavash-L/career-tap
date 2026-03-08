@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { db, analytics, logEvent } from '@/lib/firebase';
 import { doc, updateDoc, increment, arrayUnion } from 'firebase/firestore';
+import { motion } from 'framer-motion';
 import QRCodeGenerator from './QRCodeGenerator';
 import {
   User,
@@ -72,89 +73,115 @@ END:VCARD`;
   };
 
   return (
-    <div className="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-2xl mx-auto w-full sm:w-[95%] md:w-[90%] transition-all">
+    <motion.div
+      initial={{ opacity: 0, y: 30, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.6, type: "spring", bounce: 0.4 }}
+      className="bg-white dark:bg-[#111827] rounded-3xl shadow-2xl overflow-hidden max-w-2xl mx-auto w-full sm:w-[95%] md:w-[90%] border border-gray-100 dark:border-gray-800"
+    >
       {/* Banner */}
-      <div className="h-28 sm:h-32 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-600" />
+      <div className="h-28 sm:h-36 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-600 relative overflow-hidden">
+        <motion.div
+          animate={{ rotate: 360, scale: [1, 1.2, 1] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"
+        />
+      </div>
 
       {/* Content */}
-      <div className="px-4 sm:px-6 pb-6 -mt-14 sm:-mt-16">
+      <div className="px-5 sm:px-8 pb-8 -mt-14 sm:-mt-16 relative z-10">
         {/* Profile Picture */}
-        <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-xl mb-4 border-4 border-white overflow-hidden bg-gray-100 mx-auto">
+        <motion.div
+          whileHover={{ scale: 1.05, rotate: -3 }}
+          className="w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-2xl mb-5 border-4 border-white dark:border-[#111827] overflow-hidden bg-gray-100 dark:bg-gray-800 mx-auto relative group"
+        >
           {profile.photoUrl ? (
             <img
               src={profile.photoUrl}
               alt={profile.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
             />
           ) : (
-            <User className="w-16 h-16 text-gray-400 m-auto mt-8" />
+            <User className="w-16 h-16 text-gray-400 dark:text-gray-500 m-auto mt-8 sm:mt-10" />
           )}
-        </div>
+        </motion.div>
 
         {/* Info */}
-        <div className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 break-words">
+        <div className="text-center mb-6">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-1 break-words">
             {profile.name}
           </h1>
-          <p className="text-base sm:text-lg text-gray-700 mb-2">
-            {profile.major} • {profile.school}
+          <p className="text-base sm:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
+            {profile.major} <span className="text-gray-400 mx-1">•</span> {profile.school}
           </p>
-          <p className="text-xs sm:text-sm text-gray-600 mb-4">
+          <div className="inline-block px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 mb-4">
             Class of {profile.graduationYear}
-          </p>
-          <p className="text-sm sm:text-base text-gray-800 mb-6 leading-relaxed px-1">
+          </div>
+          <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed px-2 font-medium">
             {profile.bio}
           </p>
         </div>
 
         {/* Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
           {profile.linkedin && (
-            <a
+            <motion.a
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
               href={profile.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => logClick('linkedin')}
-              className="flex items-center justify-center gap-2 py-3 px-4 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors font-semibold"
+              className="flex items-center justify-center gap-2 py-3.5 px-4 bg-[#0a66c2] text-white rounded-xl shadow-md hover:shadow-lg transition-all font-bold"
             >
-              <Linkedin className="w-5 h-5" /> Connect
-            </a>
+              <Linkedin className="w-5 h-5" /> Connect via LinkedIn
+            </motion.a>
           )}
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03, y: -2 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleSaveContact}
-            className="flex items-center justify-center gap-2 py-3 px-4 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors font-semibold"
+            className="flex items-center justify-center gap-2 py-3.5 px-4 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-xl shadow-md hover:shadow-lg transition-all font-bold"
           >
             <Download className="w-5 h-5" /> Save Contact
-          </button>
+          </motion.button>
         </div>
 
         {/* Resume */}
         {profile.resumeUrl && (
-          <button
+          <motion.button
+            whileHover={{ scale: 1.02, boxShadow: "0px 10px 30px -10px rgba(147, 51, 234, 0.5)" }}
+            whileTap={{ scale: 0.98 }}
             onClick={handleResumeClick}
-            className="w-full mb-6 py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            className="w-full mb-8 py-4 px-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold text-lg hover:shadow-glow transition-all flex items-center justify-center gap-2"
           >
-            <Download className="w-5 h-5" />
-            View / Download Resume
-          </button>
+            <ExternalLink className="w-5 h-5" />
+            View Full Resume
+          </motion.button>
         )}
 
         {/* Contact Info */}
-        <div className="space-y-3 mb-6">
+        <div className="space-y-4 mb-8 bg-gray-50 dark:bg-gray-800/50 p-5 rounded-2xl border border-gray-100 dark:border-gray-800">
           <a
             href={`mailto:${profile.email}`}
             onClick={() => logClick('email')}
-            className="flex items-center gap-3 text-gray-800 hover:text-purple-600 transition-colors break-all"
+            className="flex items-center gap-4 text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors break-all group"
           >
-            <Mail className="w-5 h-5" /> <span>{profile.email}</span>
+            <div className="p-2.5 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 group-hover:scale-110 transition-transform">
+              <Mail className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            </div>
+            <span className="font-medium">{profile.email}</span>
           </a>
           {profile.phone && (
             <a
               href={`tel:${profile.phone}`}
               onClick={() => logClick('phone')}
-              className="flex items-center gap-3 text-gray-800 hover:text-purple-600 transition-colors"
+              className="flex items-center gap-4 text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors group"
             >
-              <Phone className="w-5 h-5" /> <span>{profile.phone}</span>
+              <div className="p-2.5 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 group-hover:scale-110 transition-transform">
+                <Phone className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <span className="font-medium">{profile.phone}</span>
             </a>
           )}
         </div>
@@ -162,33 +189,37 @@ END:VCARD`;
         {/* Copy + QR Code */}
         {!isPreview && (
           <>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={handleCopy}
-              className="w-full py-3 px-4 bg-gray-100 text-gray-800 rounded-xl hover:bg-gray-200 transition-colors font-semibold flex items-center justify-center gap-2"
+              className="w-full py-4 px-4 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors font-bold flex items-center justify-center gap-2 border border-gray-200 dark:border-gray-700"
             >
               {copied ? (
-                <Check className="w-5 h-5 text-green-600" />
+                <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
               ) : (
                 <Copy className="w-5 h-5" />
               )}
-              {copied ? 'Link Copied!' : 'Copy Profile Link'}
-            </button>
+              {copied ? 'Link Copied Successfully!' : 'Copy Profile Link'}
+            </motion.button>
 
-            <div
-              className="mt-6 flex flex-col items-center"
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              className="mt-8 flex flex-col items-center p-6 bg-white dark:bg-[#1b1f2a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-all hover:shadow-md cursor-pointer"
               onClick={() => logClick('qr')}
             >
-              <p className="text-gray-700 font-medium mb-3">Share via QR Code</p>
-              <QRCodeGenerator
-                url={`${
-                  process.env.NEXT_PUBLIC_BASE_URL ||
-                  'https://career-tap.vercel.app'
-                }/profile/${profile.username}`}
-              />
-            </div>
+              <p className="text-gray-900 dark:text-white font-bold mb-4 text-lg">Scan to Connect</p>
+              <div className="p-4 bg-white rounded-2xl shadow-inner border border-gray-100">
+                <QRCodeGenerator
+                  url={`${process.env.NEXT_PUBLIC_BASE_URL ||
+                    'https://career-tap.vercel.app'
+                    }/profile/${profile.username}`}
+                />
+              </div>
+            </motion.div>
           </>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

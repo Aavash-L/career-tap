@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import ProfileCard from '../../components/ProfileCard';
+import { motion } from 'framer-motion';
 import { Zap, ArrowLeft, CheckCircle2 } from 'lucide-react';
 
 export default function PublicProfilePage() {
@@ -101,36 +102,40 @@ export default function PublicProfilePage() {
   return (
     <div className="min-h-screen px-3 sm:px-4 py-6 sm:py-8 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-[#0e1117] dark:via-[#0e1117] dark:to-[#0e1117] transition-colors duration-300">
       <div className="max-w-3xl mx-auto w-full">
-        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 text-center">
-          <Zap className="w-6 sm:w-7 h-6 sm:h-7 text-blue-600 dark:text-purple-400" />
-          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
-            Career Tap Profile
+        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6 text-center">
+          <Zap className="w-6 sm:w-7 h-6 sm:h-7 text-custom-blue dark:text-purple-400 drop-shadow-glow" />
+          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-custom-blue to-custom-purple dark:from-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+            Career Tap
           </h1>
         </div>
 
-        <div className="bg-white dark:bg-[#1b1f2a] rounded-3xl shadow-2xl p-5 sm:p-6 transition-colors duration-300 space-y-4">
-          <div className="flex items-center justify-center gap-2">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {profile.name}
-            </h2>
-            {profile.verified && (
-              <span className="inline-flex" title="Verified User">
-                <CheckCircle2 className="w-5 h-5 text-blue-500" aria-hidden="true" />
-              </span>
-            )}
-          </div>
+        <div className="mt-4 sm:mt-6 transition-colors duration-300 space-y-4">
+          {profile.verified && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex justify-center mb-6"
+            >
+              <div className="inline-flex items-center justify-center gap-2 bg-white/50 dark:bg-gray-800/50 backdrop-blur-md px-6 py-2 rounded-full border border-gray-200 dark:border-gray-700 shadow-sm">
+                <span className="text-sm font-bold text-gray-700 dark:text-gray-300 tracking-wide">Verified Identity</span>
+                <CheckCircle2 className="w-4 h-4 text-blue-500" />
+              </div>
+            </motion.div>
+          )}
 
           <ProfileCard profile={profile} />
         </div>
 
-        <div className="mt-8 sm:mt-10 flex justify-center">
-          <button
+        <div className="mt-8 sm:mt-10 flex justify-center pb-6">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-2 px-5 py-3 sm:px-6 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all text-sm sm:text-base"
+            className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl font-bold hover:shadow-lg transition-all text-sm sm:text-base"
           >
             <ArrowLeft className="w-4 sm:w-5 h-4 sm:h-5" />
             Back to Dashboard
-          </button>
+          </motion.button>
         </div>
       </div>
 
