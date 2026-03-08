@@ -9,6 +9,8 @@ import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import QRCodeGenerator from '../components/QRCodeGenerator';
 import NFCWriter from '../components/NFCWriter';
+import ProfileCard from '../components/ProfileCard'; // ✅ Added
+import OnboardingModal from '../components/OnboardingModal'; // ✅ Added
 import { analytics, logEvent } from '@/lib/firebase';
 import {
   Eye,
@@ -18,6 +20,7 @@ import {
   Upload,
   FileText,
   Loader2,
+  PlusCircle, // ✅ Added
 } from 'lucide-react';
 import Select, { SingleValue } from 'react-select';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
@@ -70,6 +73,7 @@ export default function DashboardPage() {
   const [uploading, setUploading] = useState(false);
   const [resumeUploading, setResumeUploading] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false); // ✅ Added
 
   const [formData, setFormData] = useState({
     name: '',
@@ -106,9 +110,16 @@ export default function DashboardPage() {
         const data = snap.data() as any;
         setProfileData(data);
         setFormData((p) => ({ ...p, ...data }));
+
+        // Show onboarding if they have profile but no completion flag
+        if (data.hasCompletedOnboarding === false) {
+          setShowOnboarding(true);
+        }
       } else {
         setIsEditing(true);
         setFormData((p) => ({ ...p, email: user.email || '' }));
+        // Brand new user, show modal
+        setShowOnboarding(true);
       }
     } catch (e) {
       console.error('loadProfile', e);
@@ -242,173 +253,200 @@ export default function DashboardPage() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://career-tap.vercel.app";
   const profileUrl = profileData?.username ? `${baseUrl}/profile/${profileData.username}` : '';
 
-  // --- Edit view ---
+  // --- Edit view (Split Screen) ---
   if (isEditing) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-[#0e1117] text-gray-900 dark:text-gray-100 transition-colors">
+        {showOnboarding && (
+          <OnboardingModal
+            onClose={() => setShowOnboarding(false)}
+            onComplete={() => setShowOnboarding(false)}
+          />
+        )}
         <div
           id="toast"
           className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1b1f2a] text-white px-5 py-3 rounded-xl shadow-lg opacity-0 translate-y-4 transition-all z-50 text-sm"
         />
-        <div className="max-w-2xl mx-auto p-6 sm:p-8 space-y-8">
+        <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
           <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r from-purple-600/10 via-pink-600/10 to-blue-600/10 p-6">
-            <h1 className="text-3xl font-bold mb-1">Edit Profile</h1>
+            <h1 className="text-3xl font-display font-bold mb-1">Edit Profile</h1>
             <p className="text-gray-500 dark:text-gray-400">
-              Update your details and click <span className="font-semibold">Save Profile</span>.
+              Update your details and see them change in <span className="font-semibold text-purple-600 dark:text-pink-500">real-time</span>.
             </p>
             <span className="absolute right-4 bottom-2 text-6xl font-extrabold text-purple-500/10 select-none">
-              Edit
+              Live
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-3xl shadow space-y-7">
-            <div className="flex flex-col items-center mb-4">
-              {formData.photoUrl ? (
-                <img
-                  src={formData.photoUrl}
-                  alt="Profile"
-                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white dark:border-gray-700 shadow mb-3"
-                />
-              ) : (
-                <div className="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 mb-3">
-                  <Upload className="w-8 h-8 text-gray-400" />
-                </div>
-              )}
-              <label className="cursor-pointer bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 flex items-center gap-2">
-                {uploading ? (
-                  <>
-                    <Loader2 className="animate-spin w-5 h-5" /> Uploading...
-                  </>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            {/* LEFT: Editor Form */}
+            <div className="order-2 lg:order-1 bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 space-y-7">
+              <div className="flex flex-col items-center mb-4">
+                {formData.photoUrl ? (
+                  <img
+                    src={formData.photoUrl}
+                    alt="Profile"
+                    className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white dark:border-gray-700 shadow mb-3"
+                  />
                 ) : (
-                  <>
-                    <Upload className="w-5 h-5" /> Upload Picture
-                  </>
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 mb-3">
+                    <Upload className="w-8 h-8 text-gray-400" />
+                  </div>
                 )}
-                <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-              </label>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-5">
-              <input
-                type="text"
-                placeholder="Full Name *"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
-              />
-              <input
-                type="text"
-                placeholder="Username * (no spaces)"
-                value={formData.username}
-                onChange={(e) => setFormData({ ...formData, username: e.target.value.replace(/\s/g, '') })}
-                className="px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
-              />
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-5">
-              <div>
-                <label className="block mb-1 text-sm">School *</label>
-                <Select
-                  options={schoolOptions}
-                  value={schoolOptions.find((o) => o.value === formData.school) || null}
-                  onChange={(o: SingleValue<Option>) => setFormData({ ...formData, school: o?.value || '' })}
-                  styles={customSelectStyles}
-                />
+                <label className="cursor-pointer btn-secondary">
+                  {uploading ? (
+                    <>
+                      <Loader2 className="animate-spin w-5 h-5" /> Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-5 h-5" /> Upload Picture
+                    </>
+                  )}
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                </label>
               </div>
-              <div>
-                <label className="block mb-1 text-sm">Major *</label>
-                <Select
-                  options={majorOptions}
-                  value={majorOptions.find((o) => o.value === formData.major) || null}
-                  onChange={(o: SingleValue<Option>) => setFormData({ ...formData, major: o?.value || '' })}
-                  styles={customSelectStyles}
-                />
-              </div>
-            </div>
 
-            <input
-              type="text"
-              placeholder="Graduation Year (e.g. 2026)"
-              value={formData.graduationYear}
-              onChange={(e) => setFormData({ ...formData, graduationYear: e.target.value })}
-              className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
-            />
-
-            <input
-              type="email"
-              placeholder="Email *"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
-            />
-
-            <input
-              type="url"
-              placeholder="LinkedIn URL (optional)"
-              value={formData.linkedin || ''}
-              onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
-              className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600"
-            />
-
-            {/* Resume upload */}
-            <div className="flex flex-col items-start space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Upload Resume (PDF)
-              </label>
-              <label className="cursor-pointer bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-all flex items-center gap-2 text-sm sm:text-base">
-                {resumeUploading ? (
-                  <>
-                    <Loader2 className="animate-spin w-5 h-5 text-white" /> Uploading...
-                  </>
-                ) : (
-                  <>
-                    <FileText className="w-5 h-5" />
-                    {formData.resumeUrl ? 'Replace Resume' : 'Upload Resume'}
-                  </>
-                )}
+              <div className="grid md:grid-cols-2 gap-5">
                 <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={handleResumeUpload}
-                  className="hidden"
+                  type="text"
+                  placeholder="Full Name *"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
                 />
-              </label>
+                <input
+                  type="text"
+                  placeholder="Username * (no spaces)"
+                  value={formData.username}
+                  onChange={(e) => setFormData({ ...formData, username: e.target.value.replace(/\s/g, '') })}
+                  className="px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+                />
+              </div>
 
-              {formData.resumeUrl && (
-                <a
-                  href={formData.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-purple-600 dark:text-purple-400 text-sm font-medium hover:underline"
+              <div className="grid md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">School *</label>
+                  <Select
+                    options={schoolOptions}
+                    value={schoolOptions.find((o) => o.value === formData.school) || null}
+                    onChange={(o: SingleValue<Option>) => setFormData({ ...formData, school: o?.value || '' })}
+                    styles={customSelectStyles}
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Major *</label>
+                  <Select
+                    options={majorOptions}
+                    value={majorOptions.find((o) => o.value === formData.major) || null}
+                    onChange={(o: SingleValue<Option>) => setFormData({ ...formData, major: o?.value || '' })}
+                    styles={customSelectStyles}
+                  />
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-5">
+                <input
+                  type="text"
+                  placeholder="Graduation Year (e.g. 2026)"
+                  value={formData.graduationYear}
+                  onChange={(e) => setFormData({ ...formData, graduationYear: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+                />
+                <input
+                  type="email"
+                  placeholder="Email *"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+                />
+              </div>
+
+              <input
+                type="url"
+                placeholder="LinkedIn URL (optional)"
+                value={formData.linkedin || ''}
+                onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+              />
+
+              {/* Resume upload */}
+              <div className="flex flex-col items-start space-y-2 p-4 bg-gray-50 dark:bg-gray-800/30 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Resumé (PDF strictly)
+                </label>
+                <div className="flex items-center gap-4">
+                  <label className="cursor-pointer btn-secondary text-sm">
+                    {resumeUploading ? (
+                      <>
+                        <Loader2 className="animate-spin w-4 h-4" /> Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="w-4 h-4" />
+                        {formData.resumeUrl ? 'Replace Base Resumé' : 'Upload Standard Resumé'}
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={handleResumeUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  {formData.resumeUrl && (
+                    <a
+                      href={formData.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-purple-600 dark:text-purple-400 text-sm font-medium hover:underline flex items-center gap-1"
+                    >
+                      <Eye className="w-4 h-4" /> View Current
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <textarea
+                placeholder="Your short professional bio... *"
+                value={formData.bio}
+                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                rows={4}
+                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all resize-none"
+              />
+
+              <div className="flex justify-between gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+                <button
+                  onClick={() => {
+                    // Reset draft to actual saved profile
+                    if (profileData) setFormData(profileData);
+                    setIsEditing(false);
+                  }}
+                  className="btn-secondary"
                 >
-                  View Uploaded Resume
-                </a>
-              )}
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveProfile}
+                  disabled={saving}
+                  className="btn-primary"
+                >
+                  {saving ? 'Saving...' : 'Save Profile'}
+                </button>
+              </div>
             </div>
 
-            <textarea
-              placeholder="Bio / Tagline *"
-              value={formData.bio}
-              onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-              rows={4}
-              className="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-purple-600 resize-none"
-            />
-
-            <div className="flex justify-between gap-3">
-              <button
-                onClick={() => setIsEditing(false)}
-                className="px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveProfile}
-                disabled={saving}
-                className={`px-6 py-3 rounded-xl text-white font-semibold ${saving ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-lg'
-                  }`}
-              >
-                {saving ? 'Saving...' : 'Save Profile'}
-              </button>
+            {/* RIGHT: Live Preview (Sticky on Desktop) */}
+            <div className="order-1 lg:order-2">
+              <div className="lg:sticky lg:top-8 pointer-events-none opacity-90 scale-95 lg:scale-100 transform origin-top transition-all">
+                <div className="mb-4 text-center">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-100 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400 text-xs font-bold tracking-wide uppercase">
+                    <div className="w-2 h-2 rounded-full bg-pink-500 animate-pulse" />
+                    Live Preview
+                  </span>
+                </div>
+                <ProfileCard profile={{ ...formData }} isPreview={true} />
+              </div>
             </div>
           </div>
         </div>
@@ -465,21 +503,39 @@ export default function DashboardPage() {
         </motion.div>
 
         {completion < 100 && (
-          <motion.div variants={fadeInUp} className="flex items-center gap-6 bg-white dark:bg-[#1b1f2a] rounded-2xl p-6 shadow hover:shadow-md transition-all">
-            <div className="w-20 h-20">
-              <CircularProgressbar
-                value={completion}
-                text={`${completion}%`}
-                styles={buildStyles({
-                  pathColor: '#9333ea',
-                  textColor: '#9333ea',
-                  trailColor: '#e5e7eb',
-                })}
-              />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold mb-1">Profile Completion</h3>
-              <p className="text-gray-500 dark:text-gray-400 text-sm">Fill in more details to reach 100% and impress recruiters!</p>
+          <motion.div variants={fadeInUp} className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-[#2a1a10] dark:to-[#1a1510] rounded-2xl p-6 sm:p-8 shadow-sm border border-orange-100 dark:border-orange-500/20 transition-all hover:shadow-md">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+              <div className="w-20 h-20 shrink-0">
+                <CircularProgressbar
+                  value={completion}
+                  text={`${completion}%`}
+                  styles={buildStyles({
+                    pathColor: '#f97316',
+                    textColor: '#f97316',
+                    trailColor: 'rgba(249, 115, 22, 0.15)',
+                  })}
+                />
+              </div>
+              <div className="flex-1 text-center sm:text-left">
+                <h3 className="text-xl font-bold mb-2 text-orange-900 dark:text-orange-400">Profile Incomplete</h3>
+                <p className="text-orange-800/80 dark:text-orange-300/80 text-sm mb-4 font-medium">
+                  Stand out to recruiters! Add these missing details to reach 100%:
+                </p>
+                <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                  {required.filter(f => !(formData as any)[f]).map(field => {
+                    const label = field === 'photoUrl' ? 'Profile Picture' : field === 'resumeUrl' ? 'Resume' : field.charAt(0).toUpperCase() + field.slice(1);
+                    return (
+                      <button
+                        key={field}
+                        onClick={() => setIsEditing(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 text-xs font-bold rounded-lg hover:bg-orange-200 dark:hover:bg-orange-500/30 transition-colors shadow-sm"
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" /> Add {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </motion.div>
         )}
@@ -517,22 +573,22 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* Main cards */}
-        <motion.div variants={staggerContainer} className="grid md:grid-cols-2 gap-8">
-          <motion.div variants={fadeInUp} className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 space-y-6 hover:shadow-3d transition-all">
+        <motion.div variants={staggerContainer} className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <motion.div variants={fadeInUp} className="card p-6 sm:p-8 space-y-6 card-hover flex flex-col h-full justify-between">
             <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Your Profile</h2>
+              <h2 className="text-2xl font-display font-bold gradient-text">Your Profile</h2>
               <motion.button
                 whileHover={{ scale: 1.1, rotate: 15 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setIsEditing(true)}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors"
+                className="p-2 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-colors"
                 title="Edit Profile"
               >
                 <Edit className="w-5 h-5 text-gray-500 dark:text-gray-400" />
               </motion.button>
             </div>
 
-            <div className="flex flex-col items-center text-center pb-4 border-b border-gray-100 dark:border-gray-800">
+            <div className="flex flex-col items-center text-center pb-4 border-b border-gray-100 dark:border-white/10 flex-grow">
               {profileData?.photoUrl ? (
                 <img
                   src={profileData.photoUrl}
@@ -540,24 +596,24 @@ export default function DashboardPage() {
                   alt="Profile Photo"
                 />
               ) : (
-                <div className="w-28 h-28 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center border-4 border-gray-200 dark:border-gray-700 mb-4">
-                  <span className="text-3xl text-gray-400">{profileData?.name?.[0]?.toUpperCase()}</span>
+                <div className="w-28 h-28 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center border-4 border-gray-200 dark:border-gray-700 mb-4">
+                  <span className="text-3xl text-gray-400 font-display">{profileData?.name?.[0]?.toUpperCase()}</span>
                 </div>
               )}
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white">{profileData?.name}</h3>
-              <p className="text-purple-600 dark:text-purple-400 font-medium mb-1">@{profileData?.username}</p>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white font-display mb-1">{profileData?.name}</h3>
+              <p className="text-purple-600 dark:text-pink-500 font-medium mb-2">@{profileData?.username}</p>
               <p className="text-gray-600 dark:text-gray-400 text-sm">
                 {profileData?.major} at {profileData?.school}
               </p>
-              <p className="text-gray-500 dark:text-gray-500 text-xs mt-1 font-medium bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full inline-block">Class of {profileData?.graduationYear}</p>
+              <p className="text-gray-500 dark:text-gray-500 text-xs mt-2 font-medium bg-gray-100 dark:bg-white/5 px-3 py-1 rounded-full inline-block">Class of {profileData?.graduationYear}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 mt-auto pt-2">
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => router.push(`/profile/${profileData.username}`)}
-                className="py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold text-sm shadow hover:shadow-glow transition-all"
+                className="btn-primary py-3 text-sm"
               >
                 View Live
               </motion.button>
@@ -565,26 +621,27 @@ export default function DashboardPage() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={handleShareProfile}
-                className="py-3 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl font-bold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center"
+                className="btn-secondary py-3 text-sm"
               >
                 <Share2 className="w-4 h-4 mr-2" /> Share
               </motion.button>
             </div>
           </motion.div>
 
-          <motion.div variants={fadeInUp} className="space-y-6">
-            <div className="bg-white dark:bg-[#1b1f2a] p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 transition-all hover:shadow-3d flex flex-col items-center">
-              <h2 className="text-2xl font-bold mb-6 self-start text-gray-900 dark:text-white">Share Your Profile</h2>
-              <div className="p-4 bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 group transition-all hover:scale-[1.02]">
+          {/* Share Block & PRO CTA Column */}
+          <motion.div variants={fadeInUp} className="flex flex-col gap-6">
+            <div className="card p-6 sm:p-8 card-hover flex flex-col items-center flex-grow justify-center">
+              <h2 className="text-2xl font-display font-bold mb-6 self-start text-gray-900 dark:text-white">Share App</h2>
+              <div className="p-4 bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 group transition-all hover:scale-[1.02] hover:shadow-glow">
                 <QRCodeGenerator url={profileUrl} />
               </div>
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleShareProfile}
-                className="w-full py-4 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-xl font-bold text-lg shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2"
+                className="w-full py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold text-lg shadow hover:shadow-lg transition-all flex items-center justify-center gap-2"
               >
-                <Share2 className="w-5 h-5" /> Copy Profile Link
+                <Share2 className="w-5 h-5" /> Copy Link
               </motion.button>
             </div>
 
@@ -593,18 +650,18 @@ export default function DashboardPage() {
             </div>
 
             {/* 💼 Career Tap Pro — Coming Soon */}
-            <div className="bg-[#1b1f2a] dark:bg-[#0e1117] p-6 sm:p-8 rounded-2xl shadow-xl text-center border overflow-hidden relative border-purple-500/30 transition-all hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] hover:-translate-y-1 duration-300">
+            <div className="card p-6 sm:p-8 text-center overflow-hidden relative border-purple-500/30 transition-all hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] hover:-translate-y-1 duration-300">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10" />
               <div className="relative z-10">
-                <h2 className="text-2xl font-extrabold mb-3 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                <h2 className="text-2xl font-display font-extrabold mb-3 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                   Career Tap <span className="text-white bg-purple-600 px-2 py-0.5 rounded-lg text-lg align-middle shadow-lg font-black italic ml-1">PRO</span>
                 </h2>
-                <p className="text-gray-400 mb-6 text-sm font-medium leading-relaxed">
-                  Unlock advanced analytics, recruiter insights, and custom branding for your networking profile.
+                <p className="text-gray-500 dark:text-gray-400 mb-6 text-sm font-medium leading-relaxed">
+                  Unlock advanced analytics, recruiter insights, and custom branding templates.
                 </p>
                 <button
                   disabled
-                  className="px-8 py-3.5 rounded-xl bg-white/10 text-white font-bold cursor-not-allowed border border-white/20 backdrop-blur-sm shadow-inner transition-colors"
+                  className="px-8 py-3.5 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-white/50 font-bold cursor-not-allowed border border-gray-200 dark:border-white/10 shadow-inner transition-colors"
                 >
                   Coming Soon 🚀
                 </button>

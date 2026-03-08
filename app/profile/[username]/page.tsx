@@ -154,16 +154,34 @@ export default function PublicProfilePage() {
           <ProfileCard profile={profile} />
         </div>
 
-        <div className="mt-8 sm:mt-10 flex justify-center pb-6">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl font-bold hover:shadow-lg transition-all text-sm sm:text-base"
+        <div className="mt-12 sm:mt-16 mb-8 flex flex-col items-center pb-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="card p-6 sm:p-8 text-center bg-gradient-to-br from-purple-500/5 to-pink-500/5 border-purple-500/20 max-w-2xl mx-auto w-full sm:w-[95%] md:w-[90%] rounded-3xl"
           >
-            <ArrowLeft className="w-4 sm:w-5 h-4 sm:h-5" />
-            Back to Dashboard
-          </motion.button>
+            <h3 className="text-xl sm:text-2xl font-display font-bold text-gray-900 dark:text-white mb-2">
+              Want a digital profile like this?
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400 mb-6 text-sm sm:text-base">
+              Join Career Tap and start sharing your professional brand instantly at your next networking event.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => router.push('/')}
+                className="btn-primary"
+              >
+                Create Your Free Profile 🚀
+              </button>
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="btn-secondary"
+              >
+                Login
+              </button>
+            </div>
+          </motion.div>
         </div>
       </div>
 

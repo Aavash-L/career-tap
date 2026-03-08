@@ -9,12 +9,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['Clash Display', 'sans-serif'],
+        body: ['var(--font-jakarta)', 'sans-serif'],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
         custom: {
-          purple: "#9333ea",
-          pink: "#db2777",
+          purple: "#7C3AED",
+          pink: "#EC4899",
           blue: "#3b82f6",
         }
       },
