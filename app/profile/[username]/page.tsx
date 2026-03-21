@@ -14,6 +14,7 @@ import {
   arrayUnion,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useAuth } from '@/lib/auth-context';
 import ProfileCard from '../../components/ProfileCard';
 import { motion } from 'framer-motion';
 import { Zap, ArrowLeft, CheckCircle2 } from 'lucide-react';
@@ -22,6 +23,7 @@ export default function PublicProfilePage() {
   const params = useParams();
   const router = useRouter();
   const username = params.username as string;
+  const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -67,25 +69,31 @@ export default function PublicProfilePage() {
 
       if (!querySnapshot.empty) {
         const userDoc = querySnapshot.docs[0];
-        const profileData = userDoc.data();
+        // Include the document ID as `uid` so ProfileCard click tracking works
+        const profileData = { ...userDoc.data(), uid: userDoc.id };
         setProfile(profileData);
 
-        try {
-          const key = `ct_viewed_${username}`;
-          const last = Number(localStorage.getItem(key) || 0);
-          const now = Date.now();
-          if (now - last > 60_000) {
+        // Don't count views from the profile owner themselves
+        const isOwner = user && user.uid === userDoc.id;
+        if (!isOwner) {
+          try {
+            const key = `ct_viewed_${username}`;
+            const last = Number(localStorage.getItem(key) || 0);
+            const now = Date.now();
+            if (now - last > 60_000) {
+              await updateDoc(doc(db, 'users', userDoc.id), {
+                views: increment(1),
+                viewTimestamps: arrayUnion(new Date().toISOString()),
+              });
+              localStorage.setItem(key, String(now));
+            }
+          } catch {
+            // localStorage may be unavailable (e.g. private browsing) — still count
             await updateDoc(doc(db, 'users', userDoc.id), {
               views: increment(1),
               viewTimestamps: arrayUnion(new Date().toISOString()),
             });
-            localStorage.setItem(key, String(now));
           }
-        } catch {
-          await updateDoc(doc(db, 'users', userDoc.id), {
-            views: increment(1),
-            viewTimestamps: arrayUnion(new Date().toISOString()),
-          });
         }
       } else {
         setNotFound(true);
@@ -178,16 +186,16 @@ export default function PublicProfilePage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
-                onClick={() => router.push('/')}
+                onClick={() => router.push('/signup')}
                 className="btn-primary"
               >
-                Create Your Free Profile 🚀
+                Create Your Free Profile
               </button>
               <button
-                onClick={() => router.push('/dashboard')}
+                onClick={() => router.push('/login')}
                 className="btn-secondary"
               >
-                Login
+                Log In
               </button>
             </div>
           </motion.div>

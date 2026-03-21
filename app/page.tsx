@@ -66,22 +66,22 @@ export default function LandingPage() {
             </motion.div>
 
             <motion.h1 variants={fadeInUp} className="text-5xl sm:text-6xl md:text-7xl font-extrabold mb-6 leading-[1.1] bg-gradient-to-r from-custom-purple to-custom-pink bg-clip-text text-transparent drop-shadow-sm">
-              Connect Smarter.<br />Share Instantly. ⚡
+              Your Digital<br />Networking Card. ⚡
             </motion.h1>
 
             <motion.p variants={fadeInUp} className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-xl font-medium leading-relaxed">
-              Your all-in-one digital networking card built for modern students and professionals. Ditch the paper, upgrade to digital.
+              Create a digital networking card and share it instantly at career fairs — no paper, no fumbling, just one tap or scan.
             </motion.p>
 
             <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
               <motion.button
                 whileHover={{ scale: 1.05, boxShadow: "0px 10px 30px -10px rgba(147, 51, 234, 0.5)" }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => router.push('/login')}
+                onClick={() => router.push('/signup')}
                 className="px-8 py-4 bg-gradient-to-r from-custom-purple to-custom-pink text-white rounded-2xl font-bold text-lg hover:shadow-glow transition-all flex items-center justify-center gap-2 relative overflow-hidden group w-full sm:w-auto"
               >
                 <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
-                <span className="relative z-10">Get Started</span>
+                <span className="relative z-10">Get Started Free</span>
                 <ArrowRight className="w-5 h-5 relative z-10" />
               </motion.button>
               <motion.button

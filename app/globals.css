@@ -111,6 +111,11 @@ button:hover {
   .text-balance {
     text-wrap: balance;
   }
+
+  /* iOS safe area padding for fixed bottom bars (iPhone X+ home indicator) */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
 }
 
 /* Smooth color transitions for theme toggle */

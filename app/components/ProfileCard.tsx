@@ -51,23 +51,23 @@ export default function ProfileCard({ profile, isPreview = false }: any) {
   const handleSaveContact = () => {
     const vcard = `BEGIN:VCARD
 VERSION:3.0
-FN:${profile.name}
-EMAIL:${profile.email}
+FN:${profile.name || ''}
+EMAIL:${profile.email || ''}
 TEL:${profile.phone || ''}
 URL:${profile.linkedin || ''}
-NOTE:${profile.bio}
+NOTE:${profile.bio || ''}
 END:VCARD`;
     const blob = new Blob([vcard], { type: 'text/vcard' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${profile.name.replace(/\s+/g, '_')}.vcf`;
+    a.download = `${(profile.name || 'contact').replace(/\s+/g, '_')}.vcf`;
     a.click();
     logClick('save_contact');
   };
 
   const handleResumeClick = async () => {
-    if (!profile.resumeUrl) return;
+    if (!profile.resumeUrl || profile.resumeUrl === '#') return;
     await logClick('resume');
     window.open(profile.resumeUrl, '_blank');
   };
@@ -111,12 +111,16 @@ END:VCARD`;
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-1 break-words">
             {profile.name}
           </h1>
-          <p className="text-base sm:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
-            {profile.major} <span className="text-gray-400 mx-1">•</span> {profile.school}
-          </p>
-          <div className="inline-block px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 mb-4">
-            Class of {profile.graduationYear}
-          </div>
+          {(profile.major || profile.school) && (
+            <p className="text-base sm:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
+              {[profile.major, profile.school].filter(Boolean).join(' • ')}
+            </p>
+          )}
+          {profile.graduationYear && (
+            <div className="inline-block px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 mb-4">
+              Class of {profile.graduationYear}
+            </div>
+          )}
           <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed px-2 font-medium">
             {profile.bio}
           </p>
@@ -148,7 +152,7 @@ END:VCARD`;
         </div>
 
         {/* Resume */}
-        {profile.resumeUrl && (
+        {profile.resumeUrl && profile.resumeUrl !== '#' && (
           <motion.button
             whileHover={{ scale: 1.02, boxShadow: "0px 10px 30px -10px rgba(147, 51, 234, 0.5)" }}
             whileTap={{ scale: 0.98 }}

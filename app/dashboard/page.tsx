@@ -208,6 +208,21 @@ export default function DashboardPage() {
       showToast('⚠️ Please fill in all required fields.');
       return;
     }
+    if (formData.username.length < 3) {
+      showToast('⚠️ Username must be at least 3 characters.');
+      return;
+    }
+    if (formData.graduationYear) {
+      const year = Number(formData.graduationYear);
+      if (isNaN(year) || year < 2020 || year > 2035) {
+        showToast('⚠️ Enter a valid graduation year (2020–2035).');
+        return;
+      }
+    }
+    if (formData.linkedin && !/^https?:\/\/(www\.)?linkedin\.com\//i.test(formData.linkedin)) {
+      showToast('⚠️ LinkedIn URL must start with https://linkedin.com/');
+      return;
+    }
     setSaving(true);
     try {
       // ✅ Reserve unique username atomically
@@ -225,8 +240,10 @@ export default function DashboardPage() {
         clicks: profileData?.clicks || 0,
         createdAt: profileData?.createdAt || new Date().toISOString(),
       };
-      await setDoc(doc(db, 'users', user.uid), profileWithStats);
-      setProfileData(profileWithStats);
+      // Use merge:true to avoid wiping server-controlled fields
+      // (verified, role, viewTimestamps, clickHistory, hasCompletedOnboarding)
+      await setDoc(doc(db, 'users', user.uid), profileWithStats, { merge: true });
+      setProfileData({ ...profileData, ...profileWithStats });
       setIsEditing(false);
       showToast('✅ Profile saved!');
     } catch (err: any) {
@@ -370,13 +387,16 @@ export default function DashboardPage() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
                 />
-                <input
-                  type="text"
-                  placeholder="Username * (no spaces)"
-                  value={formData.username}
-                  onChange={(e) => setFormData({ ...formData, username: e.target.value.replace(/\s/g, '') })}
-                  className="px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
-                />
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Username * (letters, numbers, - _)"
+                    value={formData.username}
+                    onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '') })}
+                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+                  />
+                  <p className="mt-1 text-xs text-gray-400">Only lowercase letters, numbers, hyphens, underscores</p>
+                </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-5">
@@ -417,13 +437,22 @@ export default function DashboardPage() {
                 />
               </div>
 
-              <input
-                type="url"
-                placeholder="LinkedIn URL (optional)"
-                value={formData.linkedin || ''}
-                onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
-                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
-              />
+              <div className="grid md:grid-cols-2 gap-5">
+                <input
+                  type="tel"
+                  placeholder="Phone (optional)"
+                  value={formData.phone || ''}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+                />
+                <input
+                  type="url"
+                  placeholder="LinkedIn URL (optional)"
+                  value={formData.linkedin || ''}
+                  onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+                />
+              </div>
 
               {/* Resume upload */}
               <div className="flex flex-col items-start space-y-2 p-4 bg-gray-50 dark:bg-gray-800/30 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">

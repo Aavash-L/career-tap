@@ -64,7 +64,6 @@ export default function AdminPage() {
           if (data?.role === 'admin') {
             setIsAdmin(true);
           } else {
-            console.warn('User is not admin — redirecting to dashboard');
             router.push('/dashboard');
           }
         } catch (err) {
