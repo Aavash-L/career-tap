@@ -172,7 +172,8 @@ export default function DashboardPage() {
       setFormData((p) => ({ ...p, photoUrl: url }));
       setProfileData((p: any) => ({ ...p, photoUrl: url }));
       showToast('✅ Profile picture optimally uploaded!');
-    } catch {
+    } catch (e) {
+      console.error('Image upload error:', e);
       showToast('❌ Upload failed.');
     } finally {
       setUploading(false);
@@ -195,7 +196,8 @@ export default function DashboardPage() {
       setFormData((p) => ({ ...p, resumeUrl: url }));
       setProfileData((p: any) => ({ ...p, resumeUrl: url }));
       showToast('✅ Resume uploaded!');
-    } catch {
+    } catch (e) {
+      console.error('Resume upload error:', e);
       showToast('❌ Resume upload failed.');
     } finally {
       setResumeUploading(false);
