@@ -76,23 +76,23 @@ export default function PublicProfilePage() {
         // Don't count views from the profile owner themselves
         const isOwner = user && user.uid === userDoc.id;
         if (!isOwner) {
+          // Fire-and-forget — never block paint on tracking writes
+          const trackView = () => {
+            updateDoc(doc(db, 'users', userDoc.id), {
+              views: increment(1),
+              viewTimestamps: arrayUnion(new Date().toISOString()),
+            }).catch(() => {});
+          };
           try {
             const key = `ct_viewed_${username}`;
             const last = Number(localStorage.getItem(key) || 0);
             const now = Date.now();
             if (now - last > 60_000) {
-              await updateDoc(doc(db, 'users', userDoc.id), {
-                views: increment(1),
-                viewTimestamps: arrayUnion(new Date().toISOString()),
-              });
+              trackView();
               localStorage.setItem(key, String(now));
             }
           } catch {
-            // localStorage may be unavailable (e.g. private browsing) — still count
-            await updateDoc(doc(db, 'users', userDoc.id), {
-              views: increment(1),
-              viewTimestamps: arrayUnion(new Date().toISOString()),
-            });
+            trackView();
           }
         }
       } else {

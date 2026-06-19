@@ -40,13 +40,13 @@ export default function ProfileCard({ profile, isPreview = false }: any) {
     }
   };
 
-  const handleCopy = async () => {
+  const handleCopy = () => {
     const baseUrl =
       process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app';
     const link = `${baseUrl}/profile/${profile.username}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
-    await logClick('copy_link');
+    logClick('copy_link'); // fire-and-forget
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -68,20 +68,20 @@ END:VCARD`;
     logClick('save_contact');
   };
 
-  const handleResumeClick = async () => {
+  const handleResumeClick = () => {
     if (!profile.resumeUrl || profile.resumeUrl === '#') return;
-    await logClick('resume');
+    logClick('resume'); // fire-and-forget
     window.open(profile.resumeUrl, '_blank');
   };
 
-  const handlePortfolioClick = async () => {
+  const handlePortfolioClick = () => {
     if (!profile.portfolioUrl) return;
-    await logClick('portfolio');
+    logClick('portfolio'); // fire-and-forget
     window.open(profile.portfolioUrl, '_blank');
   };
 
-  const handleCustomLinkClick = async (label: string, url: string) => {
-    await logClick(`custom_${label}`);
+  const handleCustomLinkClick = (label: string, url: string) => {
+    logClick(`custom_${label}`); // fire-and-forget
     window.open(url, '_blank');
   };
 

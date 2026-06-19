@@ -1,7 +1,7 @@
 // app/dashboard/page.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -29,7 +29,7 @@ import { LineChart, Line, ResponsiveContainer } from 'recharts'; // ✅ Added Re
 import universities from '@/lib/universities.json';
 import majors from '@/lib/majors.json';
 import { reserveUsername } from '@/lib/username'; // ✅ NEW
-import { motion, Variants, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, Variants, useMotionValue, useSpring, useTransform, useReducedMotion, useInView } from 'framer-motion';
 
 const staggerContainer: Variants = {
   hidden: { opacity: 0 },
@@ -42,28 +42,27 @@ const fadeInUp: Variants = {
 };
 
 function AnimatedNumber({ value }: { value: number }) {
+  const prefersReduced = useReducedMotion();
   const motionValue = useMotionValue(0);
   const springValue = useSpring(motionValue, { stiffness: 50, damping: 20 });
   const rounded = useTransform(springValue, (latest) => Math.round(latest));
 
   useEffect(() => {
-    motionValue.set(value);
-  }, [value, motionValue]);
+    if (!prefersReduced) motionValue.set(value);
+  }, [value, motionValue, prefersReduced]);
 
+  if (prefersReduced) return <span>{value}</span>;
   return <motion.span>{rounded}</motion.span>;
 }
 
 type Option = { value: string; label: string };
 
-const schoolOptions: Option[] = (universities as string[]).map((name) => ({
-  value: name,
-  label: name,
-}));
+// Raw lists — options are built on demand inside the component, never upfront
+const universityList = universities as string[];
+const majorList = majors as string[];
 
-const majorOptions: Option[] = (majors as string[]).map((name) => ({
-  value: name,
-  label: name,
-}));
+// Module-level cache: survives route changes within the same session
+const profileCache = new Map<string, any>();
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -74,7 +73,17 @@ export default function DashboardPage() {
   const [uploading, setUploading] = useState(false);
   const [resumeUploading, setResumeUploading] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false); // ✅ Added
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Dropdown search state — renders zero options until 2+ chars typed
+  const [schoolInput, setSchoolInput] = useState('');
+  const [majorInput, setMajorInput] = useState('');
+  const [debouncedSchool, setDebouncedSchool] = useState('');
+  const [debouncedMajor, setDebouncedMajor] = useState('');
+
+  const prefersReducedMotion = useReducedMotion();
+  const statsRef = useRef<HTMLDivElement>(null);
+  const statsInView = useInView(statsRef, { once: true });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -94,6 +103,35 @@ export default function DashboardPage() {
 
   useEffect(() => setMounted(true), []);
 
+  // 150ms debounce for dropdown searches
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSchool(schoolInput), 150);
+    return () => clearTimeout(t);
+  }, [schoolInput]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedMajor(majorInput), 150);
+    return () => clearTimeout(t);
+  }, [majorInput]);
+
+  const filteredSchoolOptions = useMemo((): Option[] => {
+    if (debouncedSchool.length < 2) return [];
+    const q = debouncedSchool.toLowerCase();
+    return universityList
+      .filter(n => n.toLowerCase().includes(q))
+      .slice(0, 50)
+      .map(name => ({ value: name, label: name }));
+  }, [debouncedSchool]);
+
+  const filteredMajorOptions = useMemo((): Option[] => {
+    if (debouncedMajor.length < 2) return [];
+    const q = debouncedMajor.toLowerCase();
+    return majorList
+      .filter(n => n.toLowerCase().includes(q))
+      .slice(0, 50)
+      .map(name => ({ value: name, label: name }));
+  }, [debouncedMajor]);
+
   // ✅ Track dashboard visits
   useEffect(() => {
     if (analytics) logEvent(analytics, 'page_view', { page: 'dashboard' });
@@ -108,21 +146,25 @@ export default function DashboardPage() {
   const loadProfile = async () => {
     if (!user) return;
     try {
+      const cached = profileCache.get(user.uid);
+      if (cached) {
+        setProfileData(cached);
+        setFormData((p) => ({ ...p, ...cached }));
+        if (cached.hasCompletedOnboarding === false) setShowOnboarding(true);
+        return;
+      }
+
       const docRef = doc(db, 'users', user.uid);
       const snap = await getDoc(docRef);
       if (snap.exists()) {
         const data = snap.data() as any;
+        profileCache.set(user.uid, data);
         setProfileData(data);
         setFormData((p) => ({ ...p, ...data }));
-
-        // Show onboarding if they have profile but no completion flag
-        if (data.hasCompletedOnboarding === false) {
-          setShowOnboarding(true);
-        }
+        if (data.hasCompletedOnboarding === false) setShowOnboarding(true);
       } else {
         setIsEditing(true);
         setFormData((p) => ({ ...p, email: user.email || '' }));
-        // Brand new user, show modal
         setShowOnboarding(true);
       }
     } catch (e) {
@@ -248,7 +290,9 @@ export default function DashboardPage() {
       // Use merge:true to avoid wiping server-controlled fields
       // (verified, role, viewTimestamps, clickHistory, hasCompletedOnboarding)
       await setDoc(doc(db, 'users', user.uid), profileWithStats, { merge: true });
-      setProfileData({ ...profileData, ...profileWithStats });
+      const merged = { ...profileData, ...profileWithStats };
+      profileCache.set(user.uid, merged);
+      setProfileData(merged);
       setIsEditing(false);
       showToast('✅ Profile saved!');
     } catch (err: any) {
@@ -424,18 +468,30 @@ export default function DashboardPage() {
                 <div>
                   <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">School *</label>
                   <Select
-                    options={schoolOptions}
-                    value={schoolOptions.find((o) => o.value === formData.school) || null}
+                    options={filteredSchoolOptions}
+                    value={formData.school ? { value: formData.school, label: formData.school } : null}
+                    inputValue={schoolInput}
+                    onInputChange={(v, { action }) => { if (action === 'input-change') setSchoolInput(v); }}
                     onChange={(o: SingleValue<Option>) => setFormData({ ...formData, school: o?.value || '' })}
+                    filterOption={() => true}
+                    noOptionsMessage={({ inputValue }) =>
+                      inputValue.length < 2 ? 'Type 2+ characters to search…' : 'No matches'
+                    }
                     styles={customSelectStyles}
                   />
                 </div>
                 <div>
                   <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Major *</label>
                   <Select
-                    options={majorOptions}
-                    value={majorOptions.find((o) => o.value === formData.major) || null}
+                    options={filteredMajorOptions}
+                    value={formData.major ? { value: formData.major, label: formData.major } : null}
+                    inputValue={majorInput}
+                    onInputChange={(v, { action }) => { if (action === 'input-change') setMajorInput(v); }}
                     onChange={(o: SingleValue<Option>) => setFormData({ ...formData, major: o?.value || '' })}
+                    filterOption={() => true}
+                    noOptionsMessage={({ inputValue }) =>
+                      inputValue.length < 2 ? 'Type 2+ characters to search…' : 'No matches'
+                    }
                     styles={customSelectStyles}
                   />
                 </div>
@@ -618,7 +674,7 @@ export default function DashboardPage() {
       />
       <motion.div
         variants={staggerContainer}
-        initial="hidden"
+        initial={prefersReducedMotion ? 'show' : 'hidden'}
         animate="show"
         className="max-w-6xl mx-auto p-6 sm:p-8 space-y-8"
       >
@@ -696,7 +752,7 @@ export default function DashboardPage() {
         )}
 
         {/* Stats */}
-        <motion.div variants={staggerContainer} className="grid sm:grid-cols-3 gap-6">
+        <motion.div ref={statsRef} variants={staggerContainer} className="grid sm:grid-cols-3 gap-6">
           {[
             {
               icon: Eye, label: 'Profile Views', value: profileData?.views || 0,
@@ -732,19 +788,21 @@ export default function DashboardPage() {
               </div>
 
               <div className="absolute bottom-0 left-0 right-0 h-20 opacity-20 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data}>
-                    <Line
-                      type="monotone"
-                      dataKey="value"
-                      stroke={color}
-                      strokeWidth={3}
-                      dot={false}
-                      isAnimationActive={true}
-                      animationDuration={1500}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                {statsInView && (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={data}>
+                      <Line
+                        type="monotone"
+                        dataKey="value"
+                        stroke={color}
+                        strokeWidth={3}
+                        dot={false}
+                        isAnimationActive={!prefersReducedMotion}
+                        animationDuration={1500}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </motion.div>
           ))}

@@ -1,11 +1,11 @@
 // app/page.tsx
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Zap, ArrowRight, QrCode } from 'lucide-react';
 import QRCode from 'react-qr-code';
-import { motion, Variants } from 'framer-motion';
+import { motion, Variants, useReducedMotion, useInView } from 'framer-motion';
 import { analytics, logEvent } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 import ProfileCard from './components/ProfileCard';
@@ -38,6 +38,9 @@ const fadeInUp: Variants = {
 
 export default function LandingPage() {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const cardInView = useInView(cardRef, { once: false });
   const demoLink = `${process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app'}/demo`;
   const signupLink = `${process.env.NEXT_PUBLIC_BASE_URL || 'https://career-tap.vercel.app'}/signup`;
 
@@ -49,7 +52,7 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col justify-between bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-[#0e1117] dark:via-[#0e1117] dark:to-[#0e1117] text-gray-900 dark:text-gray-100 transition-colors duration-300">
       <motion.section
         variants={staggerContainer}
-        initial="hidden"
+        initial={prefersReducedMotion ? 'show' : 'hidden'}
         animate="show"
         className="flex flex-col items-center justify-center px-6 py-20 sm:py-32 relative overflow-hidden flex-grow"
       >
@@ -97,6 +100,7 @@ export default function LandingPage() {
 
           {/* Right 3D Visual Anchor */}
           <motion.div
+            ref={cardRef}
             variants={fadeInUp}
             className="hidden lg:flex justify-center items-center perspective-[2000px] relative w-full h-full min-h-[500px]"
           >
@@ -104,11 +108,11 @@ export default function LandingPage() {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-[100px] pointer-events-none" />
 
             <motion.div
-              animate={{
+              animate={(!prefersReducedMotion && cardInView) ? {
                 rotateY: [-5, 5, -5],
                 rotateX: [2, 8, 2],
                 y: [-15, 15, -15]
-              }}
+              } : {}}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
               className="relative z-10 w-full max-w-[400px] pointer-events-none transform-style-preserve-3d"
               style={{ transformStyle: 'preserve-3d' }}
@@ -124,12 +128,12 @@ export default function LandingPage() {
 
         {/* Floating background elements for 3D feel */}
         <motion.div
-          animate={{ y: [0, -20, 0], rotate: [0, 5, 0] }}
+          animate={prefersReducedMotion ? {} : { y: [0, -20, 0], rotate: [0, 5, 0] }}
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-20 left-[10%] w-32 h-32 bg-purple-500/10 rounded-full blur-3xl"
         />
         <motion.div
-          animate={{ y: [0, 20, 0], rotate: [0, -5, 0] }}
+          animate={prefersReducedMotion ? {} : { y: [0, 20, 0], rotate: [0, -5, 0] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-20 right-[10%] w-40 h-40 bg-pink-500/10 rounded-full blur-3xl"
         />
