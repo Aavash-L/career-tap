@@ -14,6 +14,8 @@ import {
   Copy,
   Check,
   Linkedin,
+  Globe,
+  Link as LinkIcon,
 } from 'lucide-react';
 
 export default function ProfileCard({ profile, isPreview = false }: any) {
@@ -70,6 +72,17 @@ END:VCARD`;
     if (!profile.resumeUrl || profile.resumeUrl === '#') return;
     await logClick('resume');
     window.open(profile.resumeUrl, '_blank');
+  };
+
+  const handlePortfolioClick = async () => {
+    if (!profile.portfolioUrl) return;
+    await logClick('portfolio');
+    window.open(profile.portfolioUrl, '_blank');
+  };
+
+  const handleCustomLinkClick = async (label: string, url: string) => {
+    await logClick(`custom_${label}`);
+    window.open(url, '_blank');
   };
 
   return (
@@ -141,6 +154,16 @@ END:VCARD`;
               <Linkedin className="w-5 h-5" /> Connect via LinkedIn
             </motion.a>
           )}
+          {profile.portfolioUrl && (
+            <motion.button
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handlePortfolioClick}
+              className="flex items-center justify-center gap-2 py-3.5 px-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl shadow-md hover:shadow-lg transition-all font-bold"
+            >
+              <Globe className="w-5 h-5" /> Portfolio
+            </motion.button>
+          )}
           <motion.button
             whileHover={{ scale: 1.03, y: -2 }}
             whileTap={{ scale: 0.97 }}
@@ -150,6 +173,29 @@ END:VCARD`;
             <Download className="w-5 h-5" /> Save Contact
           </motion.button>
         </div>
+
+        {/* Custom Links */}
+        {profile.customLinks?.length > 0 && (
+          <div className="space-y-3 mb-8">
+            {profile.customLinks.map((link: { label: string; url: string }, i: number) => (
+              link.url && (
+                <motion.button
+                  key={i}
+                  whileHover={{ scale: 1.02, y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleCustomLinkClick(link.label, link.url)}
+                  className="w-full flex items-center justify-between gap-3 py-3.5 px-4 bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl shadow-sm hover:shadow-md transition-all font-semibold"
+                >
+                  <div className="flex items-center gap-2">
+                    <LinkIcon className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <span>{link.label || 'Link'}</span>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-gray-400 shrink-0" />
+                </motion.button>
+              )
+            ))}
+          </div>
+        )}
 
         {/* Resume */}
         {profile.resumeUrl && profile.resumeUrl !== '#' && (
@@ -238,6 +284,14 @@ END:VCARD`;
                 className="flex-1 flex items-center justify-center gap-2 py-3.5 px-3 bg-[#0a66c2] text-white rounded-xl shadow-md font-bold text-sm transition-all active:scale-95"
               >
                 <Linkedin className="w-5 h-5" /> Connect
+              </button>
+            )}
+            {profile.portfolioUrl && (
+              <button
+                onClick={handlePortfolioClick}
+                className="flex-1 flex items-center justify-center gap-2 py-3.5 px-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl shadow-md font-bold text-sm transition-all active:scale-95"
+              >
+                <Globe className="w-5 h-5" /> Portfolio
               </button>
             )}
             <button

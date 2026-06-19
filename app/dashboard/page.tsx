@@ -85,6 +85,8 @@ export default function DashboardPage() {
     email: '',
     phone: '',
     linkedin: '',
+    portfolioUrl: '',
+    customLinks: [] as { label: string; url: string }[],
     bio: '',
     resumeUrl: '',
     photoUrl: '',
@@ -100,6 +102,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!loading && user) loadProfile();
     else if (!loading && !user) router.push('/login');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, loading]);
 
   const loadProfile = async () => {
@@ -275,6 +278,22 @@ export default function DashboardPage() {
       await navigator.clipboard.writeText(profileUrl);
       showToast('🔗 Profile link copied!');
     }
+  };
+
+  const addCustomLink = () => {
+    if (formData.customLinks.length >= 5) return;
+    setFormData(p => ({ ...p, customLinks: [...p.customLinks, { label: '', url: '' }] }));
+  };
+
+  const removeCustomLink = (idx: number) => {
+    setFormData(p => ({ ...p, customLinks: p.customLinks.filter((_, i) => i !== idx) }));
+  };
+
+  const updateCustomLink = (idx: number, field: 'label' | 'url', value: string) => {
+    setFormData(p => ({
+      ...p,
+      customLinks: p.customLinks.map((link, i) => i === idx ? { ...link, [field]: value } : link),
+    }));
   };
 
   const showToast = (msg: string) => {
@@ -454,6 +473,56 @@ export default function DashboardPage() {
                   onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
                   className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
                 />
+              </div>
+
+              {/* Portfolio URL */}
+              <input
+                type="url"
+                placeholder="Portfolio / Website URL (optional)"
+                value={formData.portfolioUrl || ''}
+                onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none transition-all"
+              />
+
+              {/* Custom Links */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Custom Links (optional, up to 5)</label>
+                  {formData.customLinks.length < 5 && (
+                    <button
+                      type="button"
+                      onClick={addCustomLink}
+                      className="flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5" /> Add Link
+                    </button>
+                  )}
+                </div>
+                {formData.customLinks.map((link, idx) => (
+                  <div key={idx} className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Label (e.g. GitHub)"
+                      value={link.label}
+                      onChange={(e) => updateCustomLink(idx, 'label', e.target.value)}
+                      className="w-1/3 px-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none text-sm transition-all"
+                    />
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      value={link.url}
+                      onChange={(e) => updateCustomLink(idx, 'url', e.target.value)}
+                      className="flex-1 px-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 focus:ring-2 focus:ring-purple-600 outline-none text-sm transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeCustomLink(idx)}
+                      className="px-3 py-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors text-sm font-bold"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
               </div>
 
               {/* Resume upload */}

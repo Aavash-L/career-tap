@@ -161,6 +161,59 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* How It Works */}
+      <section className="px-6 py-20 sm:py-28 bg-white/60 dark:bg-[#111827]/60 backdrop-blur-xl border-y border-white/20 dark:border-gray-800/30 transition-colors duration-300">
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+            className="text-center mb-14"
+          >
+            <motion.h2 variants={fadeInUp} className="text-4xl sm:text-5xl font-extrabold mb-4 bg-gradient-to-r from-custom-purple to-custom-pink bg-clip-text text-transparent">
+              How It Works
+            </motion.h2>
+            <motion.p variants={fadeInUp} className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+              From setup to share in under two minutes.
+            </motion.p>
+          </motion.div>
+
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+            className="grid sm:grid-cols-5 gap-6 items-start"
+          >
+            {[
+              { step: '1', title: 'Create a Profile', desc: 'Sign up and fill in your name, school, major, and bio.', icon: '✍️' },
+              { step: '2', title: 'Add Your Links', desc: 'Connect your LinkedIn, resume, portfolio, and any other professional links.', icon: '🔗' },
+              { step: '3', title: 'Get Your QR Code', desc: 'Your unique QR code and shareable link are instantly generated.', icon: '📲' },
+              { step: '4', title: 'Share at Events', desc: 'Let recruiters scan your code or tap your phone at career fairs.', icon: '🤝' },
+              { step: '5', title: 'Track Engagement', desc: 'See who viewed your profile and which links they clicked.', icon: '📈' },
+            ].map((item, i) => (
+              <motion.div
+                key={item.step}
+                variants={fadeInUp}
+                whileHover={{ y: -6 }}
+                className="flex flex-col items-center text-center relative"
+              >
+                {i < 4 && (
+                  <div className="hidden sm:block absolute top-8 left-[60%] w-full h-px border-t-2 border-dashed border-purple-200 dark:border-purple-800/50 z-0" />
+                )}
+                <div className="relative z-10 w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center shadow-lg mb-4 text-2xl">
+                  {item.icon}
+                </div>
+                <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest mb-1">Step {item.step}</span>
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{item.desc}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
       <section className="px-6 py-24 sm:py-32 bg-gradient-to-br from-purple-50/50 via-pink-50/50 to-blue-50/50 dark:from-[#111827] dark:via-[#0e1117] dark:to-[#111827] text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-custom-purple via-custom-pink to-custom-blue"></div>
         <motion.div
